@@ -3,14 +3,24 @@ set -euo pipefail
 APP_DIR="$1"
 MAIN_DIR="$APP_DIR/app/src/main/java/com/example/llama"
 MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
+MODEL_SHA256="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 MODEL_FILE="$APP_DIR/app/src/main/assets/bozer-model.gguf"
 
 test -f "$MAIN_DIR/MainActivity.kt"
 mkdir -p "$(dirname "$MODEL_FILE")" "$MAIN_DIR" "$APP_DIR/app/src/test/java/com/example/llama" "$APP_DIR/app/src/androidTest/java/com/example/llama" "$APP_DIR/app/src/main/res/layout" "$APP_DIR/app/src/main/res/drawable" "$APP_DIR/app/src/main/res/values"
-echo "Downloading Qwen2.5-1.5B-Instruct Q4_K_M..."
-curl --fail --location --retry 5 --retry-delay 3 --continue-at - "$MODEL_URL" --output "$MODEL_FILE"
+if test -f "$MODEL_FILE"; then
+  if ! printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_FILE" | sha256sum --check --status; then
+    echo "Cached GGUF checksum mismatch; removing it."
+    rm -f "$MODEL_FILE"
+  fi
+fi
+if test ! -f "$MODEL_FILE"; then
+  echo "Downloading Qwen2.5-1.5B-Instruct Q4_K_M..."
+  curl --fail --location --retry 5 --retry-delay 3 "$MODEL_URL" --output "$MODEL_FILE"
+fi
 MODEL_BYTES="$(stat -c%s "$MODEL_FILE")"
 test "$MODEL_BYTES" -gt 900000000
+printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_FILE" | sha256sum --check
 curl --fail --location --retry 3 "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/LICENSE" --output "$APP_DIR/app/src/main/assets/BOZER_MODEL_LICENSE.txt"
 
 cat > "$MAIN_DIR/BozerStore.kt" <<'KOTLIN'
@@ -655,14 +665,14 @@ class BozerStoreInstrumentedTest {
         first.rememberFact("project","BOZER")
         first.close()
         val reopened = BozerStore(context,name)
-        assertEquals("Bonjour",reopened.recentMessages().last().content)
+        assertEquals("Bonjour",reopened.recentMessages(80).last().content)
         assertEquals("BOZER",reopened.getFact("project"))
         reopened.rememberFact("project","BOZER AI")
         assertEquals("BOZER AI",reopened.getFact("project"))
         assertTrue(reopened.deleteFact("project"))
         assertFalse(reopened.deleteFact("project"))
         reopened.clearHistory()
-        assertTrue(reopened.recentMessages().isEmpty())
+        assertTrue(reopened.recentMessages(80).isEmpty())
         reopened.close()
         context.deleteDatabase(name)
     }
@@ -680,8 +690,9 @@ class BozerNetworkInstrumentedTest {
     @Test fun actualWikipediaNetworkRequestReturnsSource() {
         val response = BozerSearch.search("Ouagadougou")
         assertNull("Network request failed: " + response.error,response.error)
-        assertFalse("No real search results",response.results.isEmpty())
-        assertTrue(response.results.any { it.url.startsWith("https://fr.wikipedia.org/wiki/") })
+        val context = response.asUntrustedPromptContext()
+        assertTrue("No real search results in context",context.contains("Ouagadougou"))
+        assertTrue("Source URL missing",context.contains("https://fr.wikipedia.org/wiki/"))
     }
 }
 KOTLIN
@@ -751,7 +762,7 @@ import java.io.FileOutputStream
 
 @RunWith(AndroidJUnit4::class)
 class BozerRealModelE2ETest {
-    @Test fun realModelAnswersFrenchTurnsAndRestoresContext() = runBlocking {
+    @Test fun realModelAnswersFrenchTurnsAndRestoresContext() { runBlocking {
         withTimeout(30L * 60L * 1000L) {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val dbName = "bozer-model-test-" + System.nanoTime() + ".db"
@@ -797,7 +808,7 @@ class BozerRealModelE2ETest {
                 }
                 store.close()
                 val reopened = BozerStore(context,dbName)
-                val history = reopened.recentMessages(8)
+                val history = reopened.recentMessages(80)
                 assertTrue(history.size >= 8)
                 engine.cleanUp()
                 engine.loadModel(model.absolutePath)
@@ -817,7 +828,7 @@ class BozerRealModelE2ETest {
                 throw error
             }
         }
-    }
+    } }
 }
 KOTLIN
 
