@@ -36,6 +36,11 @@ jobs:
           git -C "$RUNNER_TEMP/llama.cpp" remote add origin https://github.com/ggml-org/llama.cpp.git
           git -C "$RUNNER_TEMP/llama.cpp" fetch --depth 1 origin 5bacb7c868a2bc98682de15f447fc1ce17c9c49c
           git -C "$RUNNER_TEMP/llama.cpp" checkout --detach FETCH_HEAD
+      - name: Cache bundled Qwen GGUF
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/llama.cpp/examples/llama.android/app/src/main/assets/bozer-model.gguf
+          key: bozer-qwen25-15b-q4km-6a1a2eb6-v1
       - name: Prepare BOZER sources and bundled model
         run: |
           chmod +x scripts/prepare_android_project.sh
@@ -47,7 +52,7 @@ jobs:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
+          ./gradlew --no-daemon --stacktrace clean testDebugUnitTest assembleDebug
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           unzip -l "$APK" | grep -E 'assets/bozer-model.gguf'
@@ -84,7 +89,35 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
           script: |
-            bash -c 'cd "$RUNNER_TEMP/llama.cpp/examples/llama.android" && mkdir -p app/build/bozer-results && set +e; ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest > app/build/bozer-results/instrumented-tests.log 2>&1; RESULT=$?; adb logcat -d -v time -s BOZER_E2E:I BOZER_PERF:I BOZER_BRAIN:I BOZER_CHAT:E AndroidRuntime:E > app/build/bozer-results/logcat.txt || true; adb shell monkey -p com.bozer.ai 1 >/dev/null 2>&1 || true; sleep 5; adb exec-out screencap -p > app/build/bozer-results/screenshot.png 2>/dev/null || true; exit "$RESULT"'
+            cd "$RUNNER_TEMP/llama.cpp/examples/llama.android"
+            set +e
+            ./gradlew --no-daemon clean > /dev/null 2>&1
+            CLEAN_RESULT=$?
+            RESULT=$CLEAN_RESULT
+            if [ "$CLEAN_RESULT" -eq 0 ]; then
+              mkdir -p app/build/bozer-results
+              adb logcat -c
+              ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest > app/build/bozer-results/instrumented-tests.log 2>&1
+              RESULT=$?
+            fi
+            mkdir -p app/build/bozer-results
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            if [ -s "$APK" ]; then
+              sha256sum "$APK" | tee app/build/bozer-apk.sha256
+            fi
+            adb shell am start -n com.bozer.ai/com.example.llama.MainActivity >/dev/null 2>&1 || true
+            sleep 8
+            PID="$(adb shell pidof com.bozer.ai | tr -d '\\r')"
+            if [ -z "$PID" ] && [ "$RESULT" -eq 0 ]; then
+              echo "BOZER main activity did not remain running." >> app/build/bozer-results/instrumented-tests.log
+              RESULT=1
+            fi
+            adb logcat -d -v time -s BOZER_E2E:I BOZER_PERF:I BOZER_BRAIN:I BOZER_CHAT:E AndroidRuntime:E > app/build/bozer-results/logcat.txt || true
+            if grep -Eq 'FATAL EXCEPTION|E/AndroidRuntime|Process: com[.]bozer[.]ai' app/build/bozer-results/logcat.txt && [ "$RESULT" -eq 0 ]; then
+              RESULT=1
+            fi
+            adb exec-out screencap -p > app/build/bozer-results/screenshot.png 2>/dev/null || true
+            exit "$RESULT"
       - name: Upload Android validation reports and logs
         if: always()
         uses: actions/upload-artifact@v4
