@@ -165,7 +165,7 @@ internal fun BozerTerminalSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Recherche, actions Android, SECRETARY et TRANSLATOR ont des fonctions dédiées. La création PDF est disponible ; la lecture de fichiers et les formats DOCX, BUSINESS, AGENT et DEVELOPER restent en construction.",
+                "Recherche, actions Android, SECRETARY et TRANSLATOR ont des fonctions dédiées. DOCUMENTS importe et exporte les fichiers Word et crée des PDF ; l'extraction PDF avancée, BUSINESS, AGENT et DEVELOPER restent en construction.",
                 color = TerminalMuted,
                 fontSize = 10.sp,
                 lineHeight = 14.sp
