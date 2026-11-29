@@ -203,7 +203,11 @@ internal fun BozerSettingsScreen(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        "Réveil BOZER",
+                                        if (alarm.label.startsWith("SECRETARY: ")) {
+                                            "Rappel — " + alarm.label.removePrefix("SECRETARY: ")
+                                        } else {
+                                            "Réveil BOZER"
+                                        },
                                         color = SettingsInk,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium
