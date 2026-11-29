@@ -97,6 +97,18 @@ object BozerAlarmStore {
 object BozerAlarmScheduler {
     const val CHANNEL_ID = "bozer_alarm_notifications"
 
+    private fun notificationsAvailable(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (!manager.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
+        ) return false
+        return true
+    }
+
     fun schedule(context: Context, action: PhoneAction.SetAlarm): AlarmScheduleResult {
         if (action.triggerAtMillis <= System.currentTimeMillis()) {
             return AlarmScheduleResult(AlarmScheduleState.FAILED, "L'heure du réveil est déjà passée. Choisis une heure future.")
@@ -110,9 +122,7 @@ object BozerAlarmScheduler {
                 )
             }
         }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (!notificationsAvailable(context)) {
             return AlarmScheduleResult(
                 AlarmScheduleState.NEED_NOTIFICATION_PERMISSION,
                 "Autorise les notifications BOZER dans les réglages Android, puis reviens confirmer le réveil."
@@ -175,9 +185,7 @@ object BozerAlarmScheduler {
                 )
             }
         }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (!notificationsAvailable(context)) {
             return AlarmScheduleResult(
                 AlarmScheduleState.NEED_NOTIFICATION_PERMISSION,
                 "Autorise les notifications BOZER pour recevoir le rappel."
