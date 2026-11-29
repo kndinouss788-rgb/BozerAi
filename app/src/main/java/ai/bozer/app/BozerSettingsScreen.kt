@@ -52,6 +52,9 @@ internal fun BozerSettingsScreen(
     voiceEnabled: Boolean,
     onVoiceEnabledChange: (Boolean) -> Unit,
     ttsAvailable: Boolean,
+    voiceStatus: String,
+    offlineSpeechStatus: String,
+    onPreviewVoice: () -> Unit,
     microphoneGranted: Boolean,
     exactAlarmsAllowed: Boolean,
     notificationsAllowed: Boolean,
@@ -164,18 +167,30 @@ internal fun BozerSettingsScreen(
                     )
                 }
 
-                SettingsCard("VOIX") {
+                SettingsCard("VOIX BOZER") {
                     SettingSwitch(
                         title = "Lire les réponses à voix haute",
-                        detail = "Activé par défaut. Tu peux interrompre la lecture avec le mode silencieux.",
+                        detail = "Activé par défaut. Le bouton son en haut permet de couper la voix immédiatement.",
                         checked = voiceEnabled,
                         onChange = onVoiceEnabledChange
                     )
                     Divider(color = SettingsLine)
-                    StatusLine("Synthèse vocale française", if (ttsAvailable) "Disponible" else "Initialisation ou service indisponible")
-                    StatusLine("Microphone", if (microphoneGranted) "Autorisation accordée" else "Autorisation non accordée")
+                    StatusLine("Synthèse locale", if (ttsAvailable) "Prête · hors ligne" else "Voix française locale indisponible")
+                    Text(voiceStatus, color = SettingsMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Button(
+                        onClick = onPreviewVoice,
+                        enabled = ttsAvailable,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SettingsInk)
+                    ) {
+                        Text("Écouter la voix BOZER", color = Color.White)
+                    }
+                    Divider(color = SettingsLine)
+                    StatusLine("Dictée française", offlineSpeechStatus)
+                    StatusLine("Microphone", if (microphoneGranted) "Autorisation accordée" else "Demandée au premier usage")
                     Text(
-                        "La reconnaissance passe par le service Android installé sur le téléphone. BOZER ne garde pas le micro ouvert en permanence.",
+                        "La dictée utilise uniquement le moteur Android sur l'appareil. Si le moteur ou le pack français hors ligne manque, BOZER s'arrête au lieu d'envoyer ta voix sur Internet.",
                         color = SettingsMuted,
                         fontSize = 11.sp,
                         lineHeight = 16.sp
