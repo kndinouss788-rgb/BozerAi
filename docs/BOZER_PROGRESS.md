@@ -30,11 +30,12 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - L'extraction de texte PDF, les styles/tableaux/images DOCX, les modèles et la mise en page avancée restent à réaliser.
 
 ### Étape 1 — continuité du cœur conversationnel (29 novembre)
-- Le prompt de conversation local est désormais borné : sélection des messages récents en remontant depuis le plus récent, budget total de 4 200 caractères et limite de 700 caractères par message.
-- Les messages sont conservés en priorité dans l'ordre chronologique, en évitant de dépasser le budget récent défini pour le petit modèle 2K.
-- Le résumé extractif des échanges antérieurs est raccourci afin de laisser davantage de place au dialogue récent.
-- Ce changement limite le risque d'écraser le contexte du modèle compact ; il ne garantit pas une performance ni une qualité mesurée.
-- Étape 1 encore en cours : continuité, erreurs et cas de conversations longues restent à consolider.
+- Le prompt local est borné : sélection des messages récents en remontant depuis le plus récent, budget de 3 200 caractères et limite de 600 caractères par message.
+- Les messages valides sont filtrés (user/assistant) avant de séparer le contexte ancien des huit derniers tours, afin d'éviter de compter les rôles non conversationnels dans la sélection.
+- Le contexte ancien est compacté en trois extraits de 120 caractères au maximum chacun, sans ajouter un objectif initial redondant.
+- Les souvenirs restent limités par la sélection pertinente ; le contexte récent est prioritaire.
+- Changements intégrés dans ChatRepository.kt : commits c3749b4, abbc868 et e7ddc49.
+- Ces modifications n'ont pas été compilées ni testées : l'étape 1 reste en cours.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
