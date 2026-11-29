@@ -27,14 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val TerminalInk = Color(0xFF202A2F)
-private val TerminalMuted = Color(0xFF7B898F)
-private val TerminalLine = Color(0xFFDCE4E7)
-private val TerminalAccent = Color(0xFF71858D)
+private val TerminalInk = Color(0xFF1C3035)
+private val TerminalMuted = Color(0xFF71858A)
+private val TerminalLine = Color(0xFFD8E5E0)
+private val TerminalAccent = Color(0xFF4E9186)
 
 /**
  * Intent launcher for the lower BOZER terminal.
@@ -54,7 +55,7 @@ internal fun BozerTerminalSheet(
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
-            .background(Color(0x330F1A20))
+            .background(Color(0x440F2828))
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -62,7 +63,7 @@ internal fun BozerTerminalSheet(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(max = 690.dp)
                 .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
-                .background(Color(0xFFFAFCFD))
+                .background(Brush.verticalGradient(listOf(Color(0xFFFFFEFA), Color(0xFFEFF7F2))))
                 .clickable(onClick = {})
                 .padding(start = 20.dp, end = 20.dp, top = 13.dp, bottom = 26.dp)
         ) {
@@ -78,7 +79,10 @@ internal fun BozerTerminalSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BozerLivingOrb(size = 29.dp, active = false)
+                    Spacer(Modifier.width(9.dp))
+                    Column {
                     Text(
                         "TERMINAL BOZER",
                         color = TerminalInk,
@@ -91,6 +95,7 @@ internal fun BozerTerminalSheet(
                         color = TerminalMuted,
                         fontSize = 12.sp
                     )
+                    }
                 }
                 Text(
                     "Fermer",
