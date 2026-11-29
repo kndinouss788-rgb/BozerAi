@@ -73,7 +73,7 @@ internal fun BozerSettingsScreen(
     onClearActionHistory: () -> Unit,
     onClose: () -> Unit
 ) {
-    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xEDFFFEFA)) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
