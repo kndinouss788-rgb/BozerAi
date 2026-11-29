@@ -308,6 +308,26 @@ internal fun BozerAgentScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = AgentInk)
                             ) { Text("Reprendre la mission", color = AgentWhite) }
                         }
+                        if (mission.status == BozerAgentStore.STATUS_READY ||
+                            mission.status == BozerAgentStore.STATUS_PAUSED ||
+                            mission.status == BozerAgentStore.STATUS_WAITING_APPROVAL ||
+                            mission.status == BozerAgentStore.STATUS_FAILED
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        val cancelled = withContext(Dispatchers.IO) {
+                                            engine.cancelMission(mission.id)
+                                        }
+                                        feedback = if (cancelled) "Mission annulée. Aucune nouvelle étape ne sera exécutée."
+                                            else "Cette mission ne peut plus être annulée."
+                                        refresh(mission.id)
+                                    }
+                                },
+                                enabled = !working,
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Annuler la mission", color = AgentMuted) }
+                        }
                     }
                     Text(feedback, color = AgentMuted, fontSize = 11.sp, lineHeight = 15.sp)
                 }
