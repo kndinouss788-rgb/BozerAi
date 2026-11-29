@@ -29,13 +29,27 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - L'utilisateur choisit chaque fichier via le sélecteur Android ; aucun accès général aux fichiers n'est demandé.
 - L'extraction de texte PDF, les styles/tableaux/images DOCX, les modèles et la mise en page avancée restent à réaliser.
 
-### Étape 1 — continuité du cœur conversationnel (29 novembre)
-- Le prompt local est borné : sélection des messages récents en remontant depuis le plus récent, budget de 3 200 caractères et limite de 600 caractères par message.
-- Les messages valides sont filtrés (user/assistant) avant de séparer le contexte ancien des huit derniers tours, afin d'éviter de compter les rôles non conversationnels dans la sélection.
-- Le contexte ancien est compacté en trois extraits de 120 caractères au maximum chacun, sans ajouter un objectif initial redondant.
-- Les souvenirs restent limités par la sélection pertinente ; le contexte récent est prioritaire.
-- Changements intégrés dans ChatRepository.kt : commits c3749b4, abbc868 et e7ddc49.
-- Ces modifications n'ont pas été compilées ni testées : l'étape 1 reste en cours.
+### Étape 1 — continuité et fiabilité du cœur conversationnel (29 novembre)
+- Le prompt local est borné : les huit derniers messages valides (rôles user/assistant), budget de 3 200 caractères et limite de 600 caractères par message.
+- Le contexte ancien conserve le premier objectif utilisateur, puis les deux extraits anciens les plus récents, avec trois extraits maximum de 120 caractères chacun.
+- Les rôles non conversationnels sont filtrés avant de calculer le résumé ; les marqueurs ChatML injectés dans les messages, souvenirs et sources sont neutralisés.
+- EYE_SEARCH transmet au modèle au maximum trois résultats, avec limites par titre (120), URL (160), extrait (180), source (80) et date (40) ; les liens visibles sont également bornés.
+- Une sortie vide du moteur ne devient plus une réponse assistant vide : BOZER renvoie un message de récupération explicite.
+- Les souvenirs restent sélectionnés par pertinence ; le contexte récent est prioritaire.
+- Tests de régression ajoutés pour le résumé roulant, le filtrage des rôles internes, l'injection ChatML et les sorties vides. Ils n'ont pas été exécutés.
+- Commits clés : c3749b4, abbc868, e7ddc49, f1229c2, a9a93fc et a1860bc.
+- **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
+
+### Étape 2 — compréhension et planification des demandes (29 novembre)
+- Le flux réel de conversation dans BozerExperience passe par BozerOrchestrator : classification, création du plan, puis réponse ; les actions Android sont envoyées au dialogue de confirmation au lieu d'être exécutées directement.
+- Intentions prises en charge : conversation, recherche explicite, traduction, tâches SECRETARY (ajout, renommage, fin, liste) et actions Android déjà implémentées.
+- Le planificateur décrit les vérifications et les preuves attendues ; une étape planifiée n'est jamais considérée comme réussie avant le résultat réel.
+- Une demande vide reçoit une clarification. Une échéance de rappel invalide ou déjà passée reçoit une clarification et ne crée aucune tâche.
+- Le chemin de sauvegarde refuse également les échéances passées et les titres de tâche hors limites avant d'écrire en SQLite.
+- La fin d'une tâche peut utiliser son numéro dans l'ordre réellement affiché ; une tâche déjà terminée n'entraîne pas la sélection d'une autre tâche. Les correspondances textuelles ambiguës continuent de demander une précision.
+- Tests de régression ajoutés pour les heures invalides, le numéro de tâche, la stabilité de l'ordre affiché et l'étape de confirmation d'une action Android. Ils n'ont pas été exécutés.
+- Commits clés : 7782a19, df8d080, 0b8f73e, 58ff40b, 77d4157, 3a3a929, d69f450 et 02e4860.
+- **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
@@ -87,7 +101,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | Phase | État de code actuel | Travail restant majeur |
 |---|---|---|
 | P0 — Stabiliser le cerveau | En développement — modèle local et chargement intégré préparés | Valider le chemin de génération local après compilation finale ; améliorer stabilité, latence, récupération d'erreurs et diagnostic |
-| P1 — Conversation | En développement — contexte, mémoire explicite, historique et « cc » | Réponses longues cohérentes, résumé roulant, tests de régression, recherche sémantique et récupération après interruption |
+| P1 — Conversation | Code de contexte intégré — résumé roulant borné, mémoire explicite, historique, filtrage de rôles et récupération de sortie vide | Compiler et exécuter les régressions en validation finale ; recherche sémantique et reprise après interruption restent à construire |
 | P2 — Voix fiable | En développement — reconnaissance Android et TTS avec callbacks de plage | Interruption complète, états visibles, synchronisation effective sur moteurs TTS variés et options vocales |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
@@ -97,8 +111,8 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 
 ## Plan directeur — 10 grandes étapes, ordre de construction
 
-1. **Cœur conversationnel local** — limiter proprement le contexte 2K, continuité multi-tours, stabilité des réponses, erreurs et conversation longue. <text color="success" weight="semibold">En cours</text>
-2. **Compréhension et planification** — langage naturel plus robuste, intentions, clarification et planification des actions, sans annoncer de fonctions inexistantes.
+1. **Cœur conversationnel local** — contexte borné, objectif initial conservé, filtrage des rôles, protection ChatML et récupération des sorties vides. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
+2. **Compréhension et planification** — intentions raccordées au chat, plans vérifiables, clarification des rappels invalides, sélection sûre des tâches et confirmation des actions. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
 3. **Voix** — états micro, transcription, TTS, interruption, synchronisation et réglages.
 4. **Actions Android** — exécution vérifiée, confirmations, permissions, gestion des alarmes, résultats et journal.
 5. **Recherche et mémoire** — sources fiables, robustesse réseau, citations/liens, recherche mémoire et suppression/export.
