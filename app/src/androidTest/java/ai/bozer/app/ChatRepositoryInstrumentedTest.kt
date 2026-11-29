@@ -41,6 +41,7 @@ class ChatRepositoryInstrumentedTest {
     @Test
     fun longConversationAddsBoundedExtractiveRollingContext() = runBlocking {
         val turns = buildList {
+            add(ChatMessage(role = "tool", content = "BRUIT INTERNE À EXCLURE DU CONTEXTE"))
             add(ChatMessage(role = "user", content = "Notre projet principal s'appelle BOZER et doit rester local."))
             add(ChatMessage(role = "assistant", content = "Je garde le contexte de ce projet."))
             repeat(5) { index ->
@@ -54,6 +55,7 @@ class ChatRepositoryInstrumentedTest {
         val prompt = model.prompts.single()
         assertTrue("Le résumé doit conserver l'objectif initial.", prompt.contains("Notre projet principal s'appelle BOZER"))
         assertTrue("Le résumé doit être identifiable et explicitement extractif.", prompt.contains("RÉSUMÉ ROULANT EXTRACTIF"))
+        assertFalse("Les rôles internes ne doivent pas entrer dans le prompt conversationnel.", prompt.contains("BRUIT INTERNE À EXCLURE"))
         assertTrue("Les derniers messages restent présents.", prompt.contains("Rappelle-moi le nom de notre projet."))
     }
 
