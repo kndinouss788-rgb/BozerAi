@@ -106,6 +106,18 @@ class MainActivity : ComponentActivity() {
 
     fun hasFloatingBubblePermission(): Boolean = Settings.canDrawOverlays(this)
 
+    fun openTextToSpeechSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS))
+        } catch (_: Exception) {
+            Toast.makeText(
+                this,
+                "Les réglages de synthèse vocale Android ne sont pas accessibles.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     fun setFloatingBubbleEnabled(enabled: Boolean, onResult: (Boolean) -> Unit) {
         val preferences = getPreferences(MODE_PRIVATE)
         if (!enabled) {
