@@ -54,6 +54,7 @@ internal fun BozerAgentScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var missionTitle by remember { mutableStateOf("Mission BOZER") }
+    var realityGoal by remember { mutableStateOf("") }
     var filePath by remember { mutableStateOf("exemples/bonjour.kt") }
     var fileContent by remember {
         mutableStateOf("package exemple\n\nfun bonjour(): String = \"Bonjour depuis BOZER\"")
@@ -104,6 +105,32 @@ internal fun BozerAgentScreen(
                 refresh(id)
             } catch (error: Exception) {
                 feedback = error.message ?: "La mission n'a pas pu démarrer."
+            } finally {
+                working = false
+            }
+        }
+    }
+
+    fun prepareRealityMission() {
+        if (working) return
+        val goal = realityGoal.trim()
+        if (goal.length !in 12..1_200) {
+            feedback = "Décris ton objectif en au moins 12 caractères."
+            return
+        }
+        scope.launch {
+            working = true
+            try {
+                val outcome = withContext(Dispatchers.IO) {
+                    val id = engine.createRealityMission(goal)
+                    id to engine.runUntilPause(id)
+                }
+                selectedMissionId = outcome.first
+                realityGoal = ""
+                feedback = outcome.second.message
+                refresh(outcome.first)
+            } catch (error: Exception) {
+                feedback = error.message ?: "Impossible de préparer cette mission Mode Réalité."
             } finally {
                 working = false
             }
@@ -197,6 +224,27 @@ internal fun BozerAgentScreen(
                     )
                 }
             }
+
+            Text("MODE RÉALITÉ · DONNE UN OBJECTIF", color = AgentInk, fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+            Text(
+                "Décris le résultat que tu veux obtenir. BOZER prépare une mission persistante, vérifie son plan, puis te demande ton accord avant d'enregistrer le dossier local.",
+                color = AgentMuted, fontSize = 12.sp, lineHeight = 17.sp
+            )
+            OutlinedTextField(
+                value = realityGoal,
+                onValueChange = { realityGoal = it.take(1_200) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
+                label = { Text("Quel objectif veux-tu réaliser ?") },
+                placeholder = { Text("Ex. Préparer le lancement de mon activité de vente de téléphones…") }
+            )
+            Button(
+                onClick = ::prepareRealityMission,
+                enabled = !working && realityGoal.trim().length >= 12,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF285854))
+            ) { Text(if (working) "Préparation de la mission…" else "Lancer Mode Réalité", color = AgentWhite) }
 
             Text("1 · CRÉER UN FICHIER DE PROJET", color = AgentInk, fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
