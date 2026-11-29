@@ -239,35 +239,38 @@ class BozerOrchestrator(
             }
             is BozerIntent.SecretaryCompleteTask -> {
                 val allTasks = repository.secretaryTasks()
-                val exactMatches = matchingSecretaryTasks(intent.query, allTasks)
-                    .filter { normalizeSecretaryText(it.title) == normalizeSecretaryText(intent.query) }
-                if (exactMatches.size == 1 && exactMatches.single().isCompleted) {
-                    "Cette tâche est déjà marquée comme terminée."
-                } else {
-                    val activeTasks = allTasks.filterNot { it.isCompleted }
-                    val matches = matchingSecretaryTasks(intent.query, activeTasks)
+                val numericIndex = normalizeSecretaryText(intent.query).toIntOrNull()
+                val numberedTask = numericIndex?.takeIf { it in 1..allTasks.size }
+                    ?.let { allTasks[it - 1] }
+                if (numericIndex != null) {
                     when {
-                        activeTasks.isEmpty() ->
-                            "Tu n'as aucune tâche active à terminer."
-                        matches.isEmpty() ->
-                            "Je n'ai pas trouvé de tâche active correspondant à « ${intent.query} »."
-                        matches.size > 1 -> buildString {
-                            append("Plusieurs tâches correspondent. Précise le titre exact de celle que tu veux terminer :\n")
-                            matches.take(5).forEachIndexed { index, task ->
-                                append(index + 1).append(". ").append(task.title).append('\n')
-                            }
-                        }.trim()
-                        else -> {
-                            val task = matches.single()
-                            val written = repository.setSecretaryTaskCompleted(task.id, true)
-                            val verified = if (written) {
-                                repository.secretaryTasks().firstOrNull { it.id == task.id }
-                            } else null
-                            if (verified?.isCompleted == true) {
-                                "C'est fait. « ${verified.title} » est marquée comme terminée."
-                            } else {
-                                "Je n'ai pas pu confirmer la mise à jour de « ${task.title} ». La tâche n'est pas annoncée comme terminée."
-                            }
+                        numberedTask == null ->
+                            "Je n'ai pas trouvé de tâche portant le numéro $numericIndex."
+                        numberedTask.isCompleted ->
+                            "Cette tâche est déjà marquée comme terminée."
+                        else -> completeSecretaryTask(numberedTask)
+                    }
+                } else {
+                    val exactCompleted = allTasks.filter {
+                        it.isCompleted && normalizeSecretaryText(it.title) == normalizeSecretaryText(intent.query)
+                    }
+                    if (exactCompleted.size == 1) {
+                        "Cette tâche est déjà marquée comme terminée."
+                    } else {
+                        val activeTasks = allTasks.filterNot { it.isCompleted }
+                        val matches = matchingSecretaryTasks(intent.query, activeTasks)
+                        when {
+                            activeTasks.isEmpty() ->
+                                "Tu n'as aucune tâche active à terminer."
+                            matches.isEmpty() ->
+                                "Je n'ai pas trouvé de tâche active correspondant à « ${intent.query} »."
+                            matches.size > 1 -> buildString {
+                                append("Plusieurs tâches correspondent. Précise le titre exact de celle que tu veux terminer :\n")
+                                matches.take(5).forEachIndexed { index, task ->
+                                    append(index + 1).append(". ").append(task.title).append('\n')
+                                }
+                            }.trim()
+                            else -> completeSecretaryTask(matches.single())
                         }
                     }
                 }
@@ -452,6 +455,19 @@ class BozerOrchestrator(
             val titleWords = title.split(' ').toSet()
             (" $title ").contains(" $normalizedQuery ") ||
                 (words.isNotEmpty() && words.all { word -> word in titleWords })
+        }
+    }
+
+    private fun completeSecretaryTask(task: SecretaryTask): String {
+        if (task.isCompleted) return "Cette tâche est déjà marquée comme terminée."
+        val written = repository.setSecretaryTaskCompleted(task.id, true)
+        val verified = if (written) {
+            repository.secretaryTasks().firstOrNull { it.id == task.id }
+        } else null
+        return if (verified?.isCompleted == true) {
+            "C'est fait. « ${verified.title} » est marquée comme terminée."
+        } else {
+            "Je n'ai pas pu confirmer la mise à jour de « ${task.title} ». La tâche n'est pas annoncée comme terminée."
         }
     }
 
