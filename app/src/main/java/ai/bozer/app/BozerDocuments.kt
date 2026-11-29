@@ -392,7 +392,7 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xEDFFFEFA)) {
         Column(
             modifier = Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
