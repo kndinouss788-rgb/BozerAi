@@ -46,7 +46,8 @@ internal fun BozerTerminalSheet(
     onDismiss: () -> Unit,
     onCommand: (String) -> Unit,
     onSecretary: () -> Unit,
-    onMemory: () -> Unit
+    onMemory: () -> Unit,
+    onDocuments: () -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -129,8 +130,8 @@ internal fun BozerTerminalSheet(
                 )
                 TerminalCommandRow(
                     title = "Créer",
-                    detail = "Préparer un texte ou un document",
-                    onClick = { onCommand("Aide-moi à créer un document sur ") }
+                    detail = "Rédiger et exporter un document PDF",
+                    onClick = onDocuments
                 )
                 TerminalCommandRow(
                     title = "Organiser",
@@ -164,7 +165,7 @@ internal fun BozerTerminalSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Recherche, actions Android, SECRETARY et TRANSLATOR disposent déjà de fonctions dédiées. Documents, BUSINESS, AGENT et DEVELOPER restent en construction.",
+                "Recherche, actions Android, SECRETARY et TRANSLATOR ont des fonctions dédiées. La création PDF est disponible ; la lecture de fichiers et les formats DOCX, BUSINESS, AGENT et DEVELOPER restent en construction.",
                 color = TerminalMuted,
                 fontSize = 10.sp,
                 lineHeight = 14.sp
