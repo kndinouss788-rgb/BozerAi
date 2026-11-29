@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**62 % de l'implémentation du produit final.**
+**64 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -18,7 +18,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Si plusieurs tâches correspondent, BOZER affiche les candidates et demande une précision au lieu de modifier une tâche au hasard.
 - Les tâches peuvent maintenant recevoir un rappel daté depuis l'écran SECRETARY : le planificateur réutilise AlarmManager, la vérification des permissions, le stockage de restauration après redémarrage et une notification affichant le titre de la tâche.
 - Terminer ou supprimer une tâche annule son rappel ; la date d'échéance est conservée dans SQLite tant que la tâche reste active.
-- Les permissions d'alarmes exactes et de notifications sont vérifiées avant d'annoncer la programmation. La saisie vocale des dates relatives reste à réaliser.
+- Les permissions d'alarmes exactes et de notifications sont vérifiées avant d'annoncer la programmation. Le classificateur comprend également les commandes explicites de type « rappelle-moi demain à 18 h de … » et « rappelle-moi de … demain à 18 h » ; les heures passées ou invalides ne sont pas programmées.
 - Aucun téléphone, émulateur, build ou test automatisé n'a été utilisé pendant cette modification.
 
 ### Cerveau et conversation
