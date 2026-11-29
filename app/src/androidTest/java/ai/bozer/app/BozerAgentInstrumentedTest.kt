@@ -93,6 +93,41 @@ class BozerAgentInstrumentedTest {
         }
     }
 
+
+    @Test
+    fun workspaceRejectsTraversalAndDoesNotOverwriteDifferentContent() {
+        val databaseName = "bozer_agent_workspace_safety_test.db"
+        val workspaceName = "bozer-agent-workspace-safety-test"
+        context.deleteDatabase(databaseName)
+        File(context.filesDir, workspaceName).deleteRecursively()
+        val engine = BozerAgentEngine(context, databaseName, workspaceName)
+
+        try {
+            val traversalRejected = runCatching {
+                engine.createFileMission("Chemin interdit", "../outside.txt", "ne pas écrire")
+            }.isFailure
+            assertTrue("Un chemin sortant de l'espace de travail a été accepté", traversalRejected)
+
+            val firstMission = engine.createFileMission("Créer le fichier", "notes/readme.txt", "Contenu initial")
+            val firstRun = engine.runUntilPause(firstMission)
+            assertEquals(BozerAgentStore.STATUS_WAITING_APPROVAL, firstRun.status)
+            val firstCompletion = engine.runUntilPause(firstMission, approveCurrent = true)
+            assertEquals(BozerAgentStore.STATUS_COMPLETED, firstCompletion.status)
+
+            val secondMission = engine.createFileMission("Ne pas écraser", "notes/readme.txt", "Contenu modifié")
+            val secondRun = engine.runUntilPause(secondMission)
+            assertEquals(BozerAgentStore.STATUS_FAILED, secondRun.status)
+            assertEquals(
+                "Contenu initial",
+                File(context.filesDir, "$workspaceName/notes/readme.txt").readText()
+            )
+        } finally {
+            engine.close()
+            context.deleteDatabase(databaseName)
+            File(context.filesDir, workspaceName).deleteRecursively()
+        }
+    }
+
     @Test
     fun interruptedRunningStepIsRecoveredAsPausedAndPending() {
         val databaseName = "bozer_agent_recovery_test.db"
