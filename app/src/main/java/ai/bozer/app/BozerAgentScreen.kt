@@ -115,12 +115,13 @@ internal fun BozerAgentScreen(
         scope.launch {
             working = true
             try {
-                val id = withContext(Dispatchers.IO) {
-                    engine.createFileMission(missionTitle, filePath, fileContent)
+                val outcome = withContext(Dispatchers.IO) {
+                    val id = engine.createFileMission(missionTitle, filePath, fileContent)
+                    id to engine.runUntilPause(id)
                 }
-                selectedMissionId = id
-                runMission(id)
-                refresh(id)
+                selectedMissionId = outcome.first
+                feedback = outcome.second.message
+                refresh(outcome.first)
             } catch (error: Exception) {
                 feedback = error.message ?: "Impossible de préparer la mission fichier."
             } finally {
@@ -134,14 +135,15 @@ internal fun BozerAgentScreen(
         scope.launch {
             working = true
             try {
-                val id = withContext(Dispatchers.IO) {
-                    engine.createPluginMission(
+                val outcome = withContext(Dispatchers.IO) {
+                    val id = engine.createPluginMission(
                         missionTitle, pluginId, pluginName, pluginTrigger, pluginResponse
                     )
+                    id to engine.runUntilPause(id)
                 }
-                selectedMissionId = id
-                runMission(id)
-                refresh(id)
+                selectedMissionId = outcome.first
+                feedback = outcome.second.message
+                refresh(outcome.first)
             } catch (error: Exception) {
                 feedback = error.message ?: "Impossible de préparer le plugin."
             } finally {
