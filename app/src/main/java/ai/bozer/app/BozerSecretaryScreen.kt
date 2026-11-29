@@ -49,10 +49,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private val SecretaryInk = Color(0xFF202A2F)
-private val SecretaryMuted = Color(0xFF7B898F)
-private val SecretaryLine = Color(0xFFDCE4E7)
-private val SecretaryAccent = Color(0xFF71858D)
+private val SecretaryInk = Color(0xFF1C3035)
+private val SecretaryMuted = Color(0xFF71858A)
+private val SecretaryLine = Color(0xFFD8E5E0)
+private val SecretaryAccent = Color(0xFF4E9186)
 
 @Composable
 internal fun BozerSecretaryScreen(
@@ -68,7 +68,7 @@ internal fun BozerSecretaryScreen(
     var draft by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<SecretaryTask?>(null) }
     val completed = tasks.count { it.isCompleted }
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF6F8F9)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
@@ -82,6 +82,8 @@ internal fun BozerSecretaryScreen(
                     color = SecretaryAccent,
                     fontSize = 30.sp
                 )
+                Spacer(Modifier.width(8.dp))
+                BozerLivingOrb(size = 25.dp, active = false)
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text("SECRETARY", color = SecretaryInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
