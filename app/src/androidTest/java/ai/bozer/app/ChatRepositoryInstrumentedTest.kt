@@ -171,10 +171,10 @@ class ChatRepositoryInstrumentedTest {
         assertTrue(listed.contains("terminer le dossier BOZER"))
         assertTrue(listed.contains("à faire"))
 
-        val completeIntent = orchestrator.classify("Termine la tâche 1.")
+        val completeIntent = orchestrator.classify("Termine la tâche numéro 1.")
         assertTrue(completeIntent is BozerIntent.SecretaryCompleteTask)
         val completed = orchestrator.respond(
-            listOf(ChatMessage(role = "user", content = "Termine la tâche 1")),
+            listOf(ChatMessage(role = "user", content = "Termine la tâche numéro 1")),
             completeIntent
         )
         assertTrue(completed.contains("marquée comme terminée", ignoreCase = true))
@@ -213,6 +213,12 @@ class ChatRepositoryInstrumentedTest {
         second as BozerIntent.Translation
         assertEquals("anglais", second.targetLanguage)
         assertEquals("Bonjour tout le monde", second.sourceText)
+
+        val spoken = orchestrator.classify("Traduis-moi Bonjour tout le monde en anglais.")
+        assertTrue(spoken is BozerIntent.Translation)
+        spoken as BozerIntent.Translation
+        assertEquals("anglais", spoken.targetLanguage)
+        assertEquals("Bonjour tout le monde", spoken.sourceText)
 
         assertEquals(BozerToolState.AVAILABLE, orchestrator.tools.find("translation")?.state)
     }
@@ -322,11 +328,11 @@ class ChatRepositoryInstrumentedTest {
     fun numberedSecretaryTaskCanBeCompletedSafely() = runBlocking {
         repository.addSecretaryTask("Préparer le dossier BOZER")
         val orchestrator = BozerOrchestrator(repository)
-        val intent = orchestrator.classify("Termine la tâche 1.")
+        val intent = orchestrator.classify("Termine la tâche numéro 1.")
 
         assertTrue(intent is BozerIntent.SecretaryCompleteTask)
         val answer = orchestrator.respond(
-            listOf(ChatMessage(role = "user", content = "Termine la tâche 1.")),
+            listOf(ChatMessage(role = "user", content = "Termine la tâche numéro 1.")),
             intent
         )
         assertTrue(answer.contains("marquée comme terminée", ignoreCase = true))
@@ -339,9 +345,9 @@ class ChatRepositoryInstrumentedTest {
         repository.addSecretaryTask("Dossier Beta")
         val orchestrator = BozerOrchestrator(repository)
 
-        val firstIntent = orchestrator.classify("Termine la tâche 1")
+        val firstIntent = orchestrator.classify("Termine la tâche numéro 1")
         val firstReply = orchestrator.respond(
-            listOf(ChatMessage(role = "user", content = "Termine la tâche 1")),
+            listOf(ChatMessage(role = "user", content = "Termine la tâche numéro 1")),
             firstIntent
         )
         assertTrue(firstReply.contains("Dossier Beta"))
