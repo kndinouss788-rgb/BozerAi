@@ -288,6 +288,15 @@ class ChatDatabase(
         return tasks
     }
 
+    fun updateSecretaryTaskTitle(id: Long, title: String): Boolean {
+        val normalized = title.trim().take(180)
+        if (id <= 0L || normalized.isBlank()) return false
+        val values = ContentValues().apply { put("title", normalized) }
+        return writableDatabase.update(
+            "secretary_tasks", values, "id = ?", arrayOf(id.toString())
+        ) > 0
+    }
+
     fun setSecretaryTaskCompleted(id: Long, completed: Boolean): Boolean {
         val values = ContentValues().apply { put("is_completed", if (completed) 1 else 0) }
         return writableDatabase.update(
