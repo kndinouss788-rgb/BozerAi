@@ -105,6 +105,7 @@ internal fun BozerChatExperience(
     var documentsOpen by remember { mutableStateOf(false) }
     var businessOpen by remember { mutableStateOf(false) }
     var developerOpen by remember { mutableStateOf(false) }
+    var agentOpen by remember { mutableStateOf(false) }
     var secretaryTasks by remember { mutableStateOf(repository.secretaryTasks()) }
     var memoryOpen by remember { mutableStateOf(false) }
     var memoryFacts by remember { mutableStateOf(repository.rememberedFacts()) }
@@ -143,6 +144,9 @@ internal fun BozerChatExperience(
     val listState = rememberLazyListState()
     val orchestrator = remember(repository, activity) {
         BozerOrchestrator(repository, reminderContext = activity.applicationContext)
+    }
+    val agentEngine = remember(activity) {
+        BozerAgentEngine(activity.applicationContext)
     }
     var activeTaskPlan by remember { mutableStateOf<BozerTaskPlan?>(null) }
 
@@ -273,7 +277,9 @@ internal fun BozerChatExperience(
         sending = true
         scope.launch {
             try {
-                val answer = withContext(Dispatchers.IO) { orchestrator.respond(historySnapshot, intent) }
+                val answer = withContext(Dispatchers.IO) {
+                    agentEngine.plugins.replyFor(text) ?: orchestrator.respond(historySnapshot, intent)
+                }
                 val assistantMessage = ChatMessage(role = "assistant", content = answer)
                 val saved = repository.save(assistantMessage, conversationIdSnapshot)
                 val stillShowingOriginalThread =
@@ -517,6 +523,10 @@ internal fun BozerChatExperience(
                     terminalOpen = false
                     developerOpen = true
                 },
+                onAgent = {
+                    terminalOpen = false
+                    agentOpen = true
+                },
                 onMemory = {
                     terminalOpen = false
                     memoryFacts = repository.rememberedFacts()
@@ -535,6 +545,10 @@ internal fun BozerChatExperience(
 
         if (developerOpen) {
             BozerDeveloperScreen(onClose = { developerOpen = false })
+        }
+
+        if (agentOpen) {
+            BozerAgentScreen(engine = agentEngine, onClose = { agentOpen = false })
         }
 
         if (historyOpen) {
