@@ -30,3 +30,5 @@ The build does not configure a remote gateway by default. To configure an endpoi
 
 ## Validation
 The GitHub Android validation workflow runs real model inference, memory/search tests, Android action and permission tests, floating-bubble tests, voice tests, and a process-restart test. Emulator evidence does not prove behavior or performance on a physical Android 13 phone.
+
+The Android validation workflow runs on the integration branch and main; all required evidence is retained as GitHub Actions artifacts.
