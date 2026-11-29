@@ -68,22 +68,23 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Récupération de souvenirs par pertinence lexicale ; un vrai RAG sémantique reste à construire.
 - Journal local des actions ajouté à SQLite. Les numéros de téléphone et corps de SMS sont volontairement exclus du journal.
 
-### Étape 3 — voix locale BOZER (29 novembre)
-- La sortie vocale sélectionne uniquement une voix française installée dont l'API Android indique qu'elle ne nécessite pas de connexion réseau ; aucune voix réseau n'est acceptée en repli.
-- Le profil de signature BOZER privilégie les noms de voix masculins lorsque le moteur les expose, puis règle un débit posé (0,96) et un registre plus grave si le genre de la voix n'est pas identifiable. Android ne fournit pas de champ de genre normalisé : une voix non étiquetée n'est donc pas présentée comme un homme confirmé.
-- Le surlignage mot/plage reste relié aux callbacks TTS ; les requêtes sont identifiées et interrompables. Les états de disponibilité et d'erreur sont renvoyés à l'interface.
-- Ajout d'un aperçu vocal dans les réglages et d'un état lisible indiquant si une voix française hors ligne est présente.
-- La dictée ne lance plus l'activité de reconnaissance Android générale. Sur Android 12+ (API 31), BOZER utilise exclusivement `SpeechRecognizer.createOnDeviceSpeechRecognizer` ; si le moteur local manque ou ne possède pas le pack français, aucune dictée réseau n'est tentée et un message l'explique.
-- Android 8 à Android 11 ne disposent pas du chemin natif on-device utilisé ici : la dictée hors ligne est indiquée comme indisponible plutôt que de basculer vers un service externe.
-- **Limite non masquée :** le timbre vocal neural propriétaire BOZER n'est pas encore embarqué dans l'APK. Le profil vocal utilise la voix locale installée sur l'appareil ; sa fluidité et son caractère masculin effectif dépendent des voix disponibles sur le téléphone. Une voix française non étiquetée est seulement abaissée légèrement, pas certifiée masculine.
-- Aucun build, test automatisé ni test sur téléphone n'a été lancé pendant cette modification.
-- **État : code vocal local et protections hors ligne intégrés ; validation de la qualité audio sur l'appareil réservée à la validation finale.**
+### Étape 3 — voix neurale locale BOZER (29 novembre)
+- Remplacement de la synthèse Android générique par **Supertonic 3 int8 via Sherpa-ONNX v2.0.3**, exécuté sur CPU local ; le code vocal ne comporte aucun client HTTP, API vocale ou modèle distant.
+- Le profil vocal choisi est le preset masculin **M2 (speaker ID 6)**, en français (`lang=fr`), avec deux threads CPU, six étapes de génération et un débit initial de 0,96.
+- Les sept fichiers ONNX/bin/JSON du modèle sont téléchargés par `scripts/prepare_bundled_model.sh` depuis une révision Hugging Face épinglée, puis packagés sous `app/src/main/assets/bozer-voice`. Le script ajoute les sommes SHA-256 locales et conserve la licence du modèle et la notice Apache-2.0 du moteur.
+- La synthèse alimente un `AudioTrack` Android par blocs PCM ; les textes longs sont segmentés en phrases et le surlignage suit les segments parlés. L'arrêt et le remplacement d'une réponse invalident la génération active et arrêtent la lecture en cours.
+- La lecture neurale est désactivée tant que l'utilisateur n'a pas accepté dans l'application les conditions de la licence OpenRAIL-M ; les conditions essentielles et le texte intégral livré dans le paquet sont consultables depuis les réglages.
+- **Reconnaissance vocale distincte :** sur Android 12+ (API 31), BOZER utilise exclusivement `SpeechRecognizer.createOnDeviceSpeechRecognizer`. Si le moteur local ou le pack français manque, aucune dictée réseau n'est tentée. Les versions antérieures à Android 12 signalent l'indisponibilité de cette dictée locale native.
+- **Limite produit assumée :** M2 est un modèle vocal masculin pré-entraîné, sélectionné comme signature BOZER ; ce n'est pas encore une voix créée ou entraînée exclusivement pour BOZER. Le modèle fait environ 145 Mo et augmente d'autant le poids des ressources du paquet avant compression.
+- **Validation différée :** aucun téléchargement de modèle, build Android, test automatisé ni essai audio sur appareil n'a été exécuté pendant cette modification. Le débit réel et la fluidité dépendent du processeur et de la mémoire du téléphone et restent à mesurer sur appareil cible.
+- **État : implémentation de la sortie neurale masculine hors ligne, de la dictée locale et de la gestion de licence intégrée au code ; validation audio finale réservée à la phase de validation du produit.**
 
 ### Voix
-- Synthèse française locale uniquement : voix sélectionnée parmi les voix Android installées qui ne réclament pas de réseau, avec profil de débit/pitch BOZER et synchronisation du surlignage.
+- Synthèse masculine neurale M2 via Sherpa-ONNX/Supertonic 3, fichier de modèle téléchargé et préparé pour les assets de l'APK par le script de packaging.
+- Génération CPU locale avec flux PCM AudioTrack, interruption de lecture et surlignage synchronisé par phrase.
 - Dictée uniquement avec le moteur Android on-device à partir d'Android 12 ; pas de repli vers une reconnaissance distante.
 - Aucun mot de réveil permanent ni micro toujours ouvert. Le microphone est sollicité uniquement lors d'une dictée demandée.
-- La voix neurale propriétaire BOZER, fournie avec son propre timbre dans l'APK, reste à produire ; le profil actuel ne remplace pas ce travail.
+- Le profil vocal est une voix masculine pré-entraînée M2 choisie comme signature BOZER, pas un timbre entraîné spécifiquement pour BOZER.
 
 ### Actions Android
 - Confirmation avant exécution.
@@ -114,7 +115,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 |---|---|---|
 | P0 — Stabiliser le cerveau | En développement — modèle local et chargement intégré préparés | Valider le chemin de génération local après compilation finale ; améliorer stabilité, latence, récupération d'erreurs et diagnostic |
 | P1 — Conversation | Code de contexte intégré — résumé roulant borné, mémoire explicite, historique, filtrage de rôles et récupération de sortie vide | Compiler et exécuter les régressions en validation finale ; recherche sémantique et reprise après interruption restent à construire |
-| P2 — Voix fiable | Profil BOZER TTS local + reconnaissance on-device Android 12+ intégrés | Valider le timbre masculin réel, la fluidité et les packs fr-FR sur appareils cibles ; embarquer ultérieurement une vraie voix neurale BOZER |
+| P2 — Voix fiable | Synthèse neurale masculine M2 hors ligne, reconnaissance on-device Android 12+, interruption et gate de licence intégrés | Validation audio réelle, qualité du français, latence, RAM et fluidité sur appareils cibles ; développer ultérieurement un timbre exclusif BOZER |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
 | P5 — Sept modules | SECRETARY dispose de tâches et rappels Android ; DOCUMENTS importe/exporte du DOCX textuel et crée des PDF | Ajouter l'analyse vocale des dates, l'extraction PDF, la mise en forme DOCX avancée, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER |
@@ -125,7 +126,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 
 1. **Cœur conversationnel local** — contexte borné, objectif initial conservé, filtrage des rôles, protection ChatML et récupération des sorties vides. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
 2. **Compréhension et planification** — intentions raccordées au chat, plans vérifiables, clarification des rappels invalides, sélection sûre des tâches et confirmation des actions. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
-3. **Voix** — états micro, transcription, TTS, interruption, synchronisation et réglages.
+3. **Voix** — synthèse neurale masculine hors ligne, dictée locale, interruption, synchronisation, conditions de licence et réglages. <text color="success" weight="semibold">Code intégré — validation audio finale différée</text>
 4. **Actions Android** — exécution vérifiée, confirmations, permissions, gestion des alarmes, résultats et journal.
 5. **Recherche et mémoire** — sources fiables, robustesse réseau, citations/liens, recherche mémoire et suppression/export.
 6. **DOCUMENTS** — extraction PDF, amélioration DOCX, modèles et formats.
