@@ -63,7 +63,8 @@ class BozerAgentInstrumentedTest {
 
         try {
             val missionId = engine.createRealityMission(
-                "Préparer le lancement d'une petite entreprise de vente de téléphones"
+                "Préparer le lancement d'une petite entreprise de vente de téléphones",
+                "1. Définir le client cible.\\n2. Préparer le budget.\\n3. Vérifier les fournisseurs."
             )
 
             val waiting = engine.runUntilPause(missionId)
@@ -85,6 +86,8 @@ class BozerAgentInstrumentedTest {
             assertTrue(plan.contains("BOZER — MODE RÉALITÉ"))
             assertTrue(plan.contains("Projet commercial"))
             assertTrue(plan.contains("vente de téléphones"))
+            assertTrue(plan.contains("Définir le client cible"))
+            assertTrue(plan.contains("Proposition du cerveau local BOZER"))
             assertTrue(engine.steps(missionId).all {
                 it.status == BozerAgentStore.STEP_COMPLETED
             })
