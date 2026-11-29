@@ -68,6 +68,13 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Récupération de souvenirs par pertinence lexicale ; un vrai RAG sémantique reste à construire.
 - Journal local des actions ajouté à SQLite. Les numéros de téléphone et corps de SMS sont volontairement exclus du journal.
 
+### Étape 4 — actions Android de base (29 novembre)
+- Relecture du moteur existant : le classificateur relie les formulations explicites aux actions de téléphone, et le chat place l'action en attente dans une confirmation Compose avant exécution.
+- Actions intégrées : ouverture d'applications installées par leur nom (correspondance exacte puis partielle), programmation de réveils, ouverture du composeur téléphonique avec numéro et préparation de SMS dans l'application SMS.
+- La confirmation est obligatoire dans le flux de chat ; refus/annulation journalise le refus sans lancer l'action.
+- Le composeur téléphonique ne passe pas d'appel automatiquement ; les SMS restent un brouillon à vérifier et envoyer par l'utilisateur. Les réveils passent par le planificateur Android et gèrent les autorisations d'alarmes exactes/notifications. Les résultats et échecs sont présentés et consignés sans stocker les numéros ni le contenu SMS dans le journal.
+- **État : intégration du périmètre de base terminée provisoirement.** Compilation, tests et vérification sur téléphone restent non exécutés. Les commandes naturelles étendues, actions supplémentaires (réglages système, Bluetooth, Wi-Fi, etc.) et robustesse face aux variations des fabricants restent hors de ce périmètre de base.
+
 ### Étape 3 — voix neurale locale BOZER (29 novembre)
 - Remplacement de la synthèse Android générique par **Supertonic 3 int8 via Sherpa-ONNX v2.0.3**, exécuté sur CPU local ; le code vocal ne comporte aucun client HTTP, API vocale ou modèle distant.
 - Le profil vocal choisi est le preset masculin **M2 (speaker ID 6)**, en français (`lang=fr`), avec deux threads CPU, six étapes de génération et un débit initial de 0,96.
