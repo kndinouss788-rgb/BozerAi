@@ -55,7 +55,7 @@ internal fun BozerConversationHistoryScreen(
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<ConversationRecord?>(null) }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xEDFFFEFA)) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 15.dp),
