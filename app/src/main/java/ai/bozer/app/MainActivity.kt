@@ -62,7 +62,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         engine = LocalLlamaEngine()
-        voiceOutput = BozerVoiceOutput(applicationContext)
+        val voiceLicenseAccepted = getPreferences(MODE_PRIVATE)
+            .getBoolean("bozer_voice_license_accepted", false)
+        voiceOutput = BozerVoiceOutput(applicationContext, voiceLicenseAccepted)
 
         val remoteBrain = RemoteBrainClient(
             BuildConfig.BOZER_GATEWAY_URL,
@@ -105,18 +107,6 @@ class MainActivity : ComponentActivity() {
     }
 
     fun hasFloatingBubblePermission(): Boolean = Settings.canDrawOverlays(this)
-
-    fun openTextToSpeechSettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS))
-        } catch (_: Exception) {
-            Toast.makeText(
-                this,
-                "Les réglages de synthèse vocale Android ne sont pas accessibles.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
 
     fun setFloatingBubbleEnabled(enabled: Boolean, onResult: (Boolean) -> Unit) {
         val preferences = getPreferences(MODE_PRIVATE)
