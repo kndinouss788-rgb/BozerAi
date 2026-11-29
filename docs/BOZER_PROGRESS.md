@@ -134,7 +134,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P6 — Design final | Identité Living Core, arrière-plan animé, noyau optique, messages et transitions intégrés | Validation visuelle, fluidité sur appareils modestes, réglage des animations et vérification d'accessibilité |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
-## Plan directeur — 10 grandes étapes, ordre de construction
+## Plan directeur — 11 grandes étapes, ordre de construction
 
 1. **Cœur conversationnel local** — contexte borné, objectif initial conservé, filtrage des rôles, protection ChatML et récupération des sorties vides. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
 2. **Compréhension et planification** — intentions raccordées au chat, plans vérifiables, clarification des rappels invalides, sélection sûre des tâches et confirmation des actions. <text color="success" weight="semibold">Code intégré — validation finale différée</text>
@@ -145,7 +145,8 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 7. **BUSINESS** — suivi local des recettes/dépenses, bilans et reçus PDF. Code intégré — validation finale différée.
 8. **AGENT et DEVELOPER** — missions persistantes multi-étapes, outils contrôlés, création/vérification de fichiers, plugins déclaratifs, confirmations et reprise. Code intégré ; validation finale différée.
 9. **Interface finale** — identité Living Core, composition d'accueil, noyau animé, surfaces cohérentes, transitions et libellés accessibles. Code intégré ; validation visuelle différée.
-10. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
+10. **MODE RÉALITÉ** — missions créées depuis un objectif, plan local persistant, outils autorisés, approbation avant écriture, livrable et vérification. V1 intégrée ; orchestration multi-modules et validation restent à compléter.
+11. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
 
 Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque ses changements sont intégrés et les critères d'acceptation vérifiables sont documentés. Les compilations et tests de validation finale seront réservés à la phase de pré-lancement, sauf besoin technique précis.
 
@@ -216,10 +217,14 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 
 
 
-### Étape 10 — MODE RÉALITÉ : agent d'exécution de missions (29 novembre 2026)
-- Nouveau cap produit : BOZER Mode Réalité transforme un objectif en mission structurée, avec plan, outils déclarés, résultats vérifiables et reprise.
-- La spécification d'architecture et les critères d'acceptation sont ajoutés dans `docs/REALITY_MODE_ENGINE.md`.
-- Priorité d'accès : la capacité de mission multi-outils de base est prévue gratuite dans BOZER, plutôt que réservée à un abonnement. Les limites seront liées à la sécurité, aux capacités locales disponibles et aux quotas équitables, pas à un verrou payant sur la fonction fondamentale.
-- L'agent doit pouvoir décomposer l'objectif, ordonner les tâches, appeler uniquement les outils enregistrés, conserver l'état, récupérer d'un échec et produire un rapport de preuves. Toute action externe, publication, dépense, communication, suppression ou modification risquée doit rester soumise à confirmation explicite.
-- Cette étape est **spécifiée, pas encore intégrée au moteur d'exécution**. Le travail de code doit connecter le moteur de missions existant (Étape 8) à l'orchestrateur, aux outils et à l'interface AGENT.
-- Aucun build ni test n'a été lancé.
+### Étape 10 — MODE RÉALITÉ : première version intégrée (29 novembre 2026)
+- **Entrée par objectif :** le classificateur BOZER reconnaît les demandes explicites de type « Mode Réalité », « prépare », « organise », « construis », « lance » ou « planifie » lorsqu'elles décrivent un objectif suffisamment détaillé. Les commandes téléphoniques, rappels, tâches et recherches explicites conservent la priorité de leur routage dédié.
+- **Mission persistante :** un objectif valide crée une mission `REALITY_GOAL` dans la base SQLite de l'agent avec quatre étapes ordonnées et un état par étape.
+- **Plan local :** le moteur produit un dossier Markdown structuré avec objectif, catégorie de projet, plan d'action, règles de sécurité et limites de la version actuelle. Des modèles déterministes sont utilisés selon le type de demande ; ce n'est pas encore une planification générative par le modèle local.
+- **Outils déclarés :** validation de l'objectif, validation du chemin/contenu, création d'un fichier privé et relecture avec comparaison SHA-256. L'exécution passe par le registre fermé d'outils du moteur existant.
+- **Confirmation ponctuelle :** le moteur s'arrête avant la création du fichier. Il n'écrit rien tant que l'utilisateur n'a pas approuvé cette étape dans AGENT. La reprise appelle uniquement l'étape approuvée.
+- **Intégration UX :** une demande Mode Réalité depuis la conversation crée la mission puis ouvre l'écran AGENT ; l'écran AGENT propose aussi un champ de création par objectif et affiche le journal, les étapes et leur statut.
+- **Gratuité :** aucune vérification d'abonnement ni aucun verrou payant n'est ajouté à ce parcours. La préparation du plan et les opérations locales de cette V1 ne nécessitent pas d'API payante ni de réseau.
+- **Tests ajoutés, non exécutés :** couverture instrumentée du plan de mission, de l'arrêt avant approbation, de l'absence d'écriture anticipée, de la création après accord, de la relecture SHA-256 et du rejet d'un objectif trop court.
+- **Limites de V1 :** le plan est heuristique et ne recherche pas le web. L'étape multi-outils n'enchaîne pas encore automatiquement RESEARCH, DOCUMENTS, BUSINESS ou les actions Android. Elle ne lance pas de scripts/code arbitraires et ne fonctionne pas en arrière-plan invisible. Le livrable actuellement exécuté est un plan local vérifiable, pas la réalisation complète de tout objectif formulé.
+- **État :** première version intégrée dans le chat, le moteur AGENT et le journal des missions. L'orchestration multi-modules, la planification plus adaptative et la validation finale restent à réaliser. Aucun build, test automatisé ou essai sur téléphone n'a été lancé.
