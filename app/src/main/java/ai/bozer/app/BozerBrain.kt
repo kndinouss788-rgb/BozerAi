@@ -18,6 +18,7 @@ sealed interface BozerIntent {
     data class SecretaryCompleteTask(val query: String) : BozerIntent
     data class SecretaryEditTask(val oldTitle: String, val newTitle: String) : BozerIntent
     data object SecretaryListTasks : BozerIntent
+    data class RealityMission(val goal: String) : BozerIntent
     data class Conversation(val text: String) : BozerIntent
     data class Clarification(val message: String) : BozerIntent
 }
@@ -43,6 +44,7 @@ class BozerToolRegistry {
         BozerToolDefinition("android_action", "Actions Android de base", BozerToolState.AVAILABLE, true),
         BozerToolDefinition("secretary", "Tâches et rappels locaux", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("agent_workflows", "Missions multi-étapes persistantes avec outils contrôlés", BozerToolState.AVAILABLE, true),
+        BozerToolDefinition("reality_mode", "Mode Réalité : plan persistant, création locale et vérification", BozerToolState.AVAILABLE, true),
         BozerToolDefinition("plugin_runtime", "Plugins déclaratifs locaux à adaptateur autorisé", BozerToolState.AVAILABLE, true),
         BozerToolDefinition("documents", "Extraction de texte PDF/Word et création PDF/DOCX en local", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("business", "Suivi local des recettes, dépenses, bilans et reçus", BozerToolState.AVAILABLE, false),
@@ -147,6 +149,15 @@ class BozerTaskPlanner {
                 BozerTaskStep(3, "Enregistrer le tour dans l'historique local", false, "Insertion SQLite effectuée")
             )
         )
+        is BozerIntent.RealityMission -> BozerTaskPlan(
+            intent,
+            listOf(
+                BozerTaskStep(1, "Comprendre l'objectif et construire un plan concret", false, "Objectif validé et plan préparé"),
+                BozerTaskStep(2, "Vérifier le livrable local avant écriture", false, "Chemin et contenu validés"),
+                BozerTaskStep(3, "Enregistrer le plan après accord explicite", true, "Fichier créé dans l'espace BOZER"),
+                BozerTaskStep(4, "Relire le livrable et contrôler son intégrité", false, "Contenu relu et SHA-256 concordant")
+            )
+        )
         is BozerIntent.Clarification -> BozerTaskPlan(
             intent,
             listOf(
@@ -174,6 +185,7 @@ class BozerOrchestrator(
         extractTranslation(text)?.let { return it }
         if (isSecretaryListRequest(normalizedInput)) return BozerIntent.SecretaryListTasks
         extractResearchQuery(normalizedInput)?.let { return BozerIntent.PublicResearch(it) }
+        extractRealityGoal(normalizedInput)?.let { return it }
         return BozerIntent.Conversation(text)
     }
 
@@ -344,11 +356,40 @@ class BozerOrchestrator(
                 }
             }
             is BozerIntent.AndroidAction -> "Cette action doit passer par le parcours de confirmation Android."
+            is BozerIntent.RealityMission ->
+                "J'ai identifié un objectif pour le Mode Réalité. Je vais préparer une mission locale avec un plan vérifiable."
             is BozerIntent.PublicResearch, is BozerIntent.Conversation ->
                 // Search retrieval, untrusted-content handling and brain routing
                 // remain centralized in ChatRepository.
                 repository.reply(history)
         }
+    }
+
+    private fun extractRealityGoal(text: String): BozerIntent.RealityMission? {
+        val value = text.trim()
+        if (value.length !in 12..1_200) return null
+        val lower = value.lowercase(Locale.ROOT)
+        val explicitMode = Regex("""^(?:bozer[,: ]+)?mode\s+r[ée]alit[ée]\b""", RegexOption.IGNORE_CASE)
+        val goal = if (explicitMode.containsMatchIn(value)) {
+            value.replaceFirst(explicitMode, "").trimStart(' ', ':', '-', ',')
+        } else {
+            val match = Regex(
+                """^(?:fais|fait|prépare|prepare|prépare-moi|prepare-moi|organise|construis|crée|cree|lance|planifie|mets\s+en\s+place)\b[\s,:-]*(.+)$""",
+                RegexOption.IGNORE_CASE
+            ).find(value) ?: return null
+            val candidate = match.groupValues[1].trim()
+            val avoid = listOf(
+                "un sms", "un message", "un email", "un e-mail", "un mail",
+                "un rappel", "un réveil", "un reveil", "un appel", "une traduction",
+                "la traduction", "une tâche", "une tache"
+            )
+            if (avoid.any(candidate.lowercase(Locale.ROOT)::startsWith)) return null
+            if (candidate.length < 12) return null
+            candidate
+        }
+        if (goal.length !in 8..1_200) return null
+        if (lower.startsWith("cherche ") || lower.startsWith("recherche ")) return null
+        return BozerIntent.RealityMission(goal)
     }
 
     private fun extractSecretaryTask(text: String): BozerIntent? {
