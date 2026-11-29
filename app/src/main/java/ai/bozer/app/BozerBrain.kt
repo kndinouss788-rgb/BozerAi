@@ -195,7 +195,7 @@ class BozerOrchestrator(
                                                     actionType = "SECRETARY_RAPPEL",
                                                     summary = "Rappel programmé pour une tâche SECRETARY",
                                                     status = "PROGRAMMÉ",
-                                                    detail = "Rappel programmé pour « ${saved.title} » le $whenText.",
+                                                    detail = "Rappel SECRETARY programmé pour le $whenText.",
                                                     createdAt = System.currentTimeMillis()
                                                 )
                                             )
