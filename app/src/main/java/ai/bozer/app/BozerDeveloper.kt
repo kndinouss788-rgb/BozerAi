@@ -101,6 +101,8 @@ internal fun BozerDeveloperScreen(onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                BozerLivingOrb(size = 27.dp, active = false)
+                Spacer(Modifier.width(9.dp))
                 Column(Modifier.weight(1f)) {
                     Text("BOZER DEVELOPER", color = DevInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     Text("Atelier local de code", color = DevMuted, fontSize = 12.sp)
