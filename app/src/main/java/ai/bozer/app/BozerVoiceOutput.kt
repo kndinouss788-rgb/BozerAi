@@ -225,6 +225,7 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
                 }
 
                 var writtenFrames = 0L
+                var audioWriteError: Int? = null
                 val generation = GenerationConfig(
                     sid = MASCULINE_SPEAKER_ID,
                     speed = SPEECH_SPEED,
@@ -252,6 +253,7 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
                                 AudioTrack.WRITE_BLOCKING
                             )
                             if (count <= 0) {
+                                audioWriteError = count
                                 keepGoing = false
                             } else {
                                 offset += count
@@ -263,6 +265,9 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
                 }
 
                 if (!isCurrent(token)) break
+                audioWriteError?.let { errorCode ->
+                    throw IllegalStateException("AudioTrack.write a échoué ($errorCode).")
+                }
                 totalFramesQueued += writtenFrames
                 waitUntilPlayed(audio, totalFramesQueued, token)
             }
@@ -299,6 +304,9 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
 
     private fun waitUntilPlayed(track: AudioTrack, expectedFrames: Long, token: Long) {
         while (isCurrent(token)) {
+            if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
+                throw IllegalStateException("La sortie audio locale s'est arrêtée prématurément.")
+            }
             val playedFrames = track.playbackHeadPosition.toLong() and 0xffffffffL
             if (playedFrames >= expectedFrames) return
             try {
