@@ -4,7 +4,7 @@ set -euo pipefail
 ASSETS_DIR="${1:?Usage: prepare_bundled_model.sh app/src/main/assets}"
 MODEL_REVISION="dd26da440ef0330c47919d1ecae0966d24022222"
 MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/$MODEL_REVISION/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
-LICENSE_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/$MODEL_REVISION/LICENSE"
+LICENSE_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/fb163acb387a011a0cd205b259aa1b253299a05d/LICENSE"
 EXPECTED_SHA256="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 EXPECTED_MODEL_SIZE="1117320736"
 MODEL_FILE="$ASSETS_DIR/bozer-model.gguf"
