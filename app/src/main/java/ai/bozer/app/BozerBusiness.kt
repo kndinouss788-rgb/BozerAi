@@ -391,7 +391,7 @@ internal fun BozerBusinessScreen(onClose: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Historique", color = BusinessInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                Text(entries.size.toString() + " opérations", color = BusinessMuted, fontSize = 10.sp)
+                Text("Dernières " + entries.size + " opérations", color = BusinessMuted, fontSize = 10.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = filter == "ALL", onClick = { filter = "ALL" }, label = { Text("Tout") })
