@@ -314,7 +314,7 @@ class BozerOrchestrator(
     private fun extractSecretaryTask(text: String): BozerIntent.SecretaryAddTask? {
         val normalized = text.trim().trimEnd('.', '!', '?')
         val dayPattern = """(demain|aujourd'hui|aujourd hui|ce soir|ce matin)"""
-        val timePattern = """(\d{1,2})(?:\s*(?:h|:)\s*(\d{1,2}))?"""
+        val timePattern = """(\d{1,2})(?:\s*(?:h|:)\s*(\d{1,2})?)?"""
 
         // Natural reminder order: "rappelle-moi demain à 18 h de faire X".
         val dayBeforeTask = Regex(
@@ -355,11 +355,11 @@ class BozerOrchestrator(
 
         val patterns = listOf(
             Regex(
-                """^(?:ajoute|ajouter|note|inscris)\\s+(?:à\\s+ma\\s+liste|une\\s+tâche|une\\s+tache|comme\\s+tâche)\\s*[:,-]?\\s*(.+)$""",
+                """^(?:ajoute|ajouter|note|inscris)\s+(?:à\s+ma\s+liste|une\s+tâche|une\s+tache|comme\s+tâche)\s*[:,-]?\s*(.+)$""",
                 RegexOption.IGNORE_CASE
             ),
             Regex(
-                """^(?:rappelle[- ]moi\\s+de|n'oublie pas\\s+de|ne pas oublier\\s+de|je dois)\\s+(.+)$""",
+                """^(?:rappelle[- ]moi\s+de|n'oublie pas\s+de|ne pas oublier\s+de|je dois)\s+(.+)$""",
                 RegexOption.IGNORE_CASE
             )
         )
@@ -370,11 +370,11 @@ class BozerOrchestrator(
     private fun resolveSecretaryDeadline(day: String, hourText: String, minuteText: String): Long? {
         val hour = hourText.toIntOrNull() ?: return null
         val minute = minuteText.takeIf(String::isNotBlank)?.toIntOrNull() ?: 0
-        if (hour !in 0..23 || minute !in 0..59) return null
+        if (hour !in 0..23 || minute !in 0..59) return 0L
         return try {
             AlarmTimeParser.resolve(day, hour, minute)
         } catch (_: IllegalArgumentException) {
-            null
+            0L
         }
     }
 
