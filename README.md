@@ -46,7 +46,7 @@ The model's French answer quality, first-load time, response latency, RAM use, h
 | Phone actions | Confirmed app launch requests, exact AlarmManager alarms, reboot restoration, dialer/SMS handoff and privacy-conscious action journal | Broader natural-language understanding, scheduled-alarm management and richer result verification |
 | Research | Explicit search via public Bing RSS plus French Wikipedia fallback, bounded responses, provenance, links and dates when supplied | Verify external endpoint reliability, improve extraction/ranking and add official/institutional sources |
 | Terminal and settings | Lower Terminal via + or double-tap; full-screen settings; history, voice, privacy, memory, action journal and diagnostics | Polish adaptive animations, history browsing/search, reduce-effects option and final information architecture |
-| Seven modules | Design target only | BUSINESS, AGENT, RESEARCH, DOCUMENTS, SECRETARY, TRANSLATOR and DEVELOPER, implemented one by one |
+| Modules | SECRETARY has a local task flow for adding, listing, renaming and completing tasks; the remaining specialized modules are not complete | Build BUSINESS, AGENT, RESEARCH, DOCUMENTS, extend SECRETARY with verified due-date reminders, then TRANSLATOR and DEVELOPER |
 | Visual identity | Pearl/silver Compose surfaces and orb foundation | Finish white liquid-glass treatment, adaptive animations and final information architecture |
 
 The seven modules are not advertised as complete while their tools and acceptance criteria remain unfinished.
