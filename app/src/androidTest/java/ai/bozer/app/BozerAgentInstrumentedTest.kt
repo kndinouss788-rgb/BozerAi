@@ -81,6 +81,10 @@ class BozerAgentInstrumentedTest {
                 "Salut ! Ce message vient du plugin installé.",
                 engine.plugins.replyFor("salut bozer")
             )
+            assertEquals(
+                "Salut ! Ce message vient du plugin installé.",
+                engine.plugins.replyFor("Salut BOZER !")
+            )
             assertNull(engine.plugins.replyFor("salut bozer merci"))
         } finally {
             engine.close()
