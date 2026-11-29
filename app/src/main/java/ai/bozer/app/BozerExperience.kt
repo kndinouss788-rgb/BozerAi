@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -1125,7 +1127,8 @@ private fun BozerTopBar(
             BozerRoundButton(
                 kind = "menu",
                 onClick = { menuOpen = true },
-                modifier = Modifier.testTag("bozer_settings")
+                modifier = Modifier.testTag("bozer_settings"),
+                contentLabel = "Ouvrir le menu BOZER"
             )
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
@@ -1186,7 +1189,8 @@ private fun BozerTopBar(
             kind = if (voiceEnabled) "sound" else "mute",
             active = voiceEnabled,
             onClick = onVoiceToggle,
-            modifier = Modifier.testTag("bozer_voice_toggle")
+            modifier = Modifier.testTag("bozer_voice_toggle"),
+            contentLabel = if (voiceEnabled) "Désactiver la voix" else "Activer la voix"
         )
     }
 }
@@ -1391,7 +1395,12 @@ private fun BozerComposer(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
-            BozerRoundButton(kind = "plus", onClick = onPlus, compact = true)
+            BozerRoundButton(
+                kind = "plus",
+                onClick = onPlus,
+                compact = true,
+                contentLabel = "Ouvrir le Terminal et les outils"
+            )
             DropdownMenu(expanded = plusMenuOpen, onDismissRequest = onDismissPlus) {
                 DropdownMenuItem(text = { Text("Nouvelle conversation") }, onClick = onNewConversation)
                 DropdownMenuItem(text = { Text("Mémoire") }, onClick = onMemory)
@@ -1421,7 +1430,8 @@ private fun BozerComposer(
             kind = "mic",
             onClick = onMic,
             compact = true,
-            modifier = Modifier.testTag("bozer_mic")
+            modifier = Modifier.testTag("bozer_mic"),
+            contentLabel = "Dicter un message"
         )
         Spacer(Modifier.width(5.dp))
         Box(
@@ -1454,8 +1464,17 @@ private fun BozerRoundButton(
     active: Boolean = false,
     compact: Boolean = false,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentLabel: String? = null
 ) {
+    val buttonDescription = contentLabel ?: when (kind) {
+        "plus" -> "Ouvrir les outils BOZER"
+        "mic" -> "Dicter un message"
+        "sound" -> "Voix activée"
+        "mute" -> "Voix désactivée"
+        "menu" -> "Ouvrir le menu"
+        else -> "Action BOZER"
+    }
     val buttonSize = if (compact) 40.dp else 44.dp
     Box(
         modifier = modifier.size(buttonSize)
@@ -1469,7 +1488,8 @@ private fun BozerRoundButton(
             )
             .border(1.dp, Color.White.copy(alpha = 0.96f), CircleShape)
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = buttonDescription },
         contentAlignment = Alignment.Center
     ) {
         QuickActionGlyph(kind, if (active) Color(0xFF397D70) else Color(0xFF718982))
