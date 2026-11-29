@@ -54,6 +54,67 @@ class BozerAgentInstrumentedTest {
     }
 
     @Test
+    fun realityMissionBuildsLocalPlanWaitsForApprovalThenVerifiesIt() {
+        val databaseName = "bozer_agent_reality_test.db"
+        val workspaceName = "bozer-agent-reality-test"
+        context.deleteDatabase(databaseName)
+        File(context.filesDir, workspaceName).deleteRecursively()
+        val engine = BozerAgentEngine(context, databaseName, workspaceName)
+
+        try {
+            val missionId = engine.createRealityMission(
+                "Préparer le lancement d'une petite entreprise de vente de téléphones"
+            )
+
+            val waiting = engine.runUntilPause(missionId)
+            assertEquals(BozerAgentStore.STATUS_WAITING_APPROVAL, waiting.status)
+            assertTrue(waiting.waitingForApproval)
+            val preparedSteps = engine.steps(missionId)
+            assertEquals(4, preparedSteps.size)
+            assertEquals(BozerAgentStore.STEP_COMPLETED, preparedSteps[0].status)
+            assertEquals(BozerAgentStore.STEP_COMPLETED, preparedSteps[1].status)
+            assertEquals(BozerAgentStore.STEP_WAITING_APPROVAL, preparedSteps[2].status)
+            assertTrue(engine.workspaceFiles().isEmpty())
+
+            val completed = engine.runUntilPause(missionId, approveCurrent = true)
+            assertEquals(BozerAgentStore.STATUS_COMPLETED, completed.status)
+            val planPath = engine.workspaceFiles().single()
+            assertTrue(planPath.startsWith("missions/reality-"))
+            val plan = engine.readWorkspaceText(planPath)
+            assertTrue(plan.contains("BOZER — MODE RÉALITÉ"))
+            assertTrue(plan.contains("Projet commercial"))
+            assertTrue(plan.contains("vente de téléphones"))
+            assertTrue(engine.steps(missionId).all {
+                it.status == BozerAgentStore.STEP_COMPLETED
+            })
+            assertTrue(engine.steps(missionId).last().result.contains("SHA-256"))
+        } finally {
+            engine.close()
+            context.deleteDatabase(databaseName)
+            File(context.filesDir, workspaceName).deleteRecursively()
+        }
+    }
+
+    @Test
+    fun realityMissionRejectsAnEmptyOrVagueObjective() {
+        val databaseName = "bozer_agent_reality_validation_test.db"
+        val workspaceName = "bozer-agent-reality-validation-test"
+        context.deleteDatabase(databaseName)
+        File(context.filesDir, workspaceName).deleteRecursively()
+        val engine = BozerAgentEngine(context, databaseName, workspaceName)
+
+        try {
+            val rejected = runCatching { engine.createRealityMission("Trop court") }.isFailure
+            assertTrue("Un objectif trop court doit être refusé", rejected)
+            assertTrue(engine.recentMissions().isEmpty())
+        } finally {
+            engine.close()
+            context.deleteDatabase(databaseName)
+            File(context.filesDir, workspaceName).deleteRecursively()
+        }
+    }
+
+    @Test
     fun installedDeclarativePluginRespondsOnlyToItsExactTrigger() {
         val databaseName = "bozer_agent_plugin_test.db"
         val workspaceName = "bozer-agent-plugin-test"
