@@ -17,7 +17,7 @@ BOZER AI is a native Android personal assistant being built around one conversat
 
 ## Android foundation
 
-Before producing an APK, run `bash scripts/prepare_bundled_model.sh app/src/main/assets`. This downloads and verifies the pinned Qwen language model, downloads the pinned Supertonic 3 int8 neural voice assets, and places both model license notices under the voice assets. The voice payload is approximately 145 MB before APK packaging; the much larger language model is prepared by the same script.
+Before producing an APK, run `bash scripts/prepare_bundled_model.sh app/src/main/assets`. This downloads and verifies the pinned Qwen language model, downloads the pinned Supertonic 3 int8 neural voice assets, stores the Qwen licence at the assets root, and places the OpenRAIL-M model licence plus Sherpa-ONNX Apache-2.0 notice in the voice assets. The voice payload is approximately 145 MB before APK packaging; the much larger language model is prepared by the same script.
 
 
 - Kotlin + Jetpack Compose, Android app ID `ai.bozer.app`.
