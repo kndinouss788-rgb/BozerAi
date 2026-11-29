@@ -185,7 +185,7 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
             val minimumBuffer = AudioTrack.getMinBufferSize(
                 sampleRate,
                 AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
+                AudioFormat.ENCODING_PCM_FLOAT
             )
             check(minimumBuffer > 0) { "Android refuse le format audio du moteur BOZER." }
 
@@ -240,16 +240,13 @@ class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false
                     if (!isCurrent(token)) {
                         0
                     } else {
-                        val pcm = ShortArray(samples.size) { index ->
-                            (samples[index].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
-                        }
                         var offset = 0
                         var keepGoing = true
-                        while (offset < pcm.size && keepGoing && isCurrent(token)) {
+                        while (offset < samples.size && keepGoing && isCurrent(token)) {
                             val count = audio.write(
-                                pcm,
+                                samples,
                                 offset,
-                                pcm.size - offset,
+                                samples.size - offset,
                                 AudioTrack.WRITE_BLOCKING
                             )
                             if (count <= 0) {
