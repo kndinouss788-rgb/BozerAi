@@ -68,7 +68,7 @@ internal fun BozerSecretaryScreen(
     var draft by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<SecretaryTask?>(null) }
     val completed = tasks.count { it.isCompleted }
-    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xEDFFFEFA)) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
