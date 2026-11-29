@@ -182,7 +182,7 @@ class BozerOrchestrator(
                         matches.isEmpty() ->
                             "Je n'ai pas trouvé de tâche active correspondant à « ${intent.query} »."
                         matches.size > 1 -> buildString {
-                            append("Plusieurs tâches correspondent. Laquelle veux-tu terminer ?\n")
+                            append("Plusieurs tâches correspondent. Précise le titre exact de celle que tu veux terminer :\n")
                             matches.take(5).forEachIndexed { index, task ->
                                 append(index + 1).append(". ").append(task.title).append('\n')
                             }
@@ -213,7 +213,7 @@ class BozerOrchestrator(
                     matches.isEmpty() ->
                         "Je n'ai pas trouvé de tâche correspondant à « ${intent.oldTitle} »."
                     matches.size > 1 -> buildString {
-                        append("Plusieurs tâches correspondent. Laquelle veux-tu renommer ?\n")
+                        append("Plusieurs tâches correspondent. Précise le titre exact de celle que tu veux renommer :\n")
                         matches.take(5).forEachIndexed { index, task ->
                             append(index + 1).append(". ").append(task.title).append('\n')
                         }
@@ -306,8 +306,9 @@ class BozerOrchestrator(
         val words = normalizedQuery.split(' ').filter { it.length >= 3 }
         return tasks.filter { task ->
             val title = normalizeSecretaryText(task.title)
+            val titleWords = title.split(' ').toSet()
             title.contains(normalizedQuery) ||
-                (words.isNotEmpty() && words.all(title.split(' ')::contains))
+                (words.isNotEmpty() && words.all { word -> word in titleWords })
         }
     }
 
