@@ -13,6 +13,7 @@ if ! adb install -r "$APK"; then
 fi
 if [ "$RESULT" -eq 0 ]; then
   adb shell appops set "$APP_ID" SYSTEM_ALERT_WINDOW allow || RESULT=1
+  adb shell appops set "$APP_ID" SCHEDULE_EXACT_ALARM allow || RESULT=1
   adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
 fi
 
