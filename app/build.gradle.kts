@@ -61,9 +61,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // Local neural speech synthesis (Apache-2.0 runtime); model weights are separately licensed.
-    implementation("com.github.k2-fsa:sherpa-onnx:v2.0.3")
+    implementation("com.github.k2-fsa:sherpa-onnx:2.0.3")
     // Offline PDF text extraction (PDFBox Android). No document is uploaded.
-    implementation("com.tom-roush:pdfbox-android:2.0.27.1")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
