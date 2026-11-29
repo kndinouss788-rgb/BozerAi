@@ -164,3 +164,9 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - Mémoire explicite SQLite : sauvegarde uniquement à partir d'une demande formulée (ex. « mémorise »), sélection de faits pertinents pour le contexte, modification/suppression, effacement et export JSON exposés par le dépôt/UI.
 - Les faits mémorisés sont séparés de l'historique conversationnel et limités dans le contexte du modèle ; le contenu des sources et souvenirs est neutralisé contre les marqueurs ChatML.
 - **État : fonctionnalités déjà présentes dans le code et inspectées ; cette étape ne nécessite pas de réécriture. Compilation, essais réseau et validation sur appareil restent non exécutés.**
+
+### Étape 6 — DOCUMENTS (fonctionnalités de base intégrées, 29 novembre)
+- Vérification du code `BozerDocuments.kt` : création PDF multipage, export DOCX Open XML, import de texte depuis DOCX standard, édition du contenu dans l'écran Android, choix de destination via Storage Access Framework.
+- Le registre des capacités de `BozerBrain` a été ajusté : documents de base sont disponibles, avec une description de leur portée (pas un traitement documentaire complet).
+- Limites confirmées : extraction de texte PDF non implémentée ; styles avancés, tableaux et images DOCX ne sont pas conservés ; aucun build/test/appareil n'a été exécuté.
+- **État : étape 6 terminée pour le périmètre de création PDF/DOCX et import Word simple.** La lecture/extraction PDF et la mise en page avancée restent hors périmètre actuel.
