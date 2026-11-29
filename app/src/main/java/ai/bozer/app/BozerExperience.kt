@@ -524,11 +524,64 @@ internal fun BozerChatExperience(
                     if (id > 0L) secretaryTasks = repository.secretaryTasks()
                 },
                 onToggle = { task, completed ->
+                    if (completed) {
+                        BozerAlarmScheduler.cancelSecretaryReminder(activity, task.id)
+                        repository.updateSecretaryTaskDueAt(task.id, null)
+                    }
                     repository.setSecretaryTaskCompleted(task.id, completed)
                     secretaryTasks = repository.secretaryTasks()
                 },
                 onDelete = { task ->
+                    BozerAlarmScheduler.cancelSecretaryReminder(activity, task.id)
                     repository.deleteSecretaryTask(task.id)
+                    secretaryTasks = repository.secretaryTasks()
+                },
+                onSetReminder = { task, triggerAtMillis ->
+                    val result = BozerAlarmScheduler.scheduleSecretaryReminder(
+                        activity, task, triggerAtMillis
+                    )
+                    when (result.state) {
+                        AlarmScheduleState.SCHEDULED -> {
+                            if (repository.updateSecretaryTaskDueAt(task.id, triggerAtMillis)) {
+                                secretaryTasks = repository.secretaryTasks()
+                                repository.recordAction(
+                                    ActionLogEntry(
+                                        actionType = "SECRETARY_RAPPEL",
+                                        summary = "Rappel programmé pour une tâche SECRETARY",
+                                        status = "PROGRAMMÉ",
+                                        detail = result.message,
+                                        createdAt = System.currentTimeMillis()
+                                    )
+                                )
+                                actionRecords = repository.actionHistory()
+                                android.widget.Toast.makeText(
+                                    activity, result.message, android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            } else {
+                                BozerAlarmScheduler.cancelSecretaryReminder(activity, task.id)
+                                android.widget.Toast.makeText(
+                                    activity,
+                                    "Le rappel Android a été annulé car l'échéance n'a pas pu être enregistrée.",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                        AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION -> {
+                            BozerAlarmScheduler.openExactAlarmSettings(activity)
+                            android.widget.Toast.makeText(activity, result.message, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        AlarmScheduleState.NEED_NOTIFICATION_PERMISSION -> {
+                            BozerAlarmScheduler.openNotificationSettings(activity)
+                            android.widget.Toast.makeText(activity, result.message, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        AlarmScheduleState.FAILED -> {
+                            android.widget.Toast.makeText(activity, result.message, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                },
+                onCancelReminder = { task ->
+                    BozerAlarmScheduler.cancelSecretaryReminder(activity, task.id)
+                    repository.updateSecretaryTaskDueAt(task.id, null)
                     secretaryTasks = repository.secretaryTasks()
                 },
                 onClose = { secretaryOpen = false }
