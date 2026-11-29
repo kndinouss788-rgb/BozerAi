@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**69 % de l'implémentation du produit final.**
+**88 % de l'implémentation estimée du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -108,13 +108,18 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Les résultats externes sont traités comme des données non fiables.
 - Le canal Bing RSS est public et non contractuel ; il peut être bloqué ou changé. Son fonctionnement réel n'a pas encore été vérifié dans l'environnement Android cible.
 
-### Interface
-- Écran conversation simplifié, orb perle/argent et apparition douce des messages.
-- Logo BOZER visible à l'accueil puis masqué dès le début de la conversation.
-- Menu supérieur avec historique, Terminal, nouvelle conversation et réglages.
-- Terminal inférieur accessible avec « + » et double tapotement dans la zone de saisie.
-- Écran dédié de réglages : cerveau/réseau, voix, mémoire, confidentialité, permissions, bulle flottante, stockage, journal des actions et diagnostic.
-- Le Terminal ouvre directement SECRETARY, DOCUMENTS, BUSINESS, AGENT et DEVELOPER. AGENT et DEVELOPER disposent chacun d'un espace dédié.
+### Étape 9 — identité visuelle vivante (29 novembre)
+- Nouveau langage visuel natif « Living Core » : atmosphère animée à halos et courbes fluides dessinés sur Canvas, plus un noyau optique BOZER avec rubans lumineux, anneaux en dégradé et respiration lente.
+- L'animation du noyau est réutilisée dans l'accueil, les réponses BOZER et l'état de réflexion. La vitesse augmente légèrement pendant une réponse active.
+- Accueil repensé avec une composition typographique forte, un espace central animé et une hiérarchie visuelle plus nette.
+- Messages différenciés par matière, couleur et silhouette ; apparition douce avec fondu, translation et léger changement d'échelle.
+- Barre supérieure avec transition animée entre accueil et conversation ; champ de saisie retravaillé avec reflet discret et commande d'envoi mise en évidence quand le texte est prêt.
+- Transitions d'ouverture et de fermeture ajoutées aux panneaux Terminal, Documents, Business, Developer, Agent, historique, Secretary, réglages et mémoire.
+- Les écrans Business, Documents et Developer laissent apparaître le même fond animé et reprennent la nouvelle palette vert profond, jade, ivoire et lavande.
+- Les boutons principaux ont des libellés accessibles pour les lecteurs d'écran ; les commandes tactiles principales conservent des cibles d'environ 40 à 44 dp.
+- Les effets sont calculés localement avec Jetpack Compose Canvas/Animation : aucune vidéo distante, aucun service graphique payant et aucune image lourde ajoutée au paquet.
+- **État : intégration du design et des transitions terminée dans le code.** Les contrôles visuels, la fluidité, la consommation et l'accessibilité doivent encore être vérifiés sur téléphones réels pendant la validation finale.
+
 
 ## État des phases du dossier maître
 
@@ -126,7 +131,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
 | P5 — Modules métier | SECRETARY, DOCUMENTS, BUSINESS et le noyau AGENT/DEVELOPER sont intégrés au code | Validation finale ; OCR PDF scanné, mise en forme DOCX avancée et futurs outils RESEARCH |
-| P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
+| P6 — Design final | Identité Living Core, arrière-plan animé, noyau optique, messages et transitions intégrés | Validation visuelle, fluidité sur appareils modestes, réglage des animations et vérification d'accessibilité |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
 ## Plan directeur — 10 grandes étapes, ordre de construction
@@ -139,7 +144,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 6. **DOCUMENTS** — extraction PDF, amélioration DOCX, modèles et formats.
 7. **BUSINESS** — suivi local des recettes/dépenses, bilans et reçus PDF. Code intégré — validation finale différée.
 8. **AGENT et DEVELOPER** — missions persistantes multi-étapes, outils contrôlés, création/vérification de fichiers, plugins déclaratifs, confirmations et reprise. Code intégré ; validation finale différée.
-9. **Interface finale** — design perle/liquid glass, navigation, animations, accessibilité, diagnostics.
+9. **Interface finale** — identité Living Core, composition d'accueil, noyau animé, surfaces cohérentes, transitions et libellés accessibles. Code intégré ; validation visuelle différée.
 10. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
 
 Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque ses changements sont intégrés et les critères d'acceptation vérifiables sont documentés. Les compilations et tests de validation finale seront réservés à la phase de pré-lancement, sauf besoin technique précis.
