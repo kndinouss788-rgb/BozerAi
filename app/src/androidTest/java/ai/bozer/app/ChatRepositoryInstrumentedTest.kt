@@ -169,7 +169,7 @@ class ChatRepositoryInstrumentedTest {
         assertTrue(listed.contains("terminer le dossier BOZER"))
         assertTrue(listed.contains("à faire"))
 
-        val completeIntent = orchestrator.classify("Termine la tâche 1")
+        val completeIntent = orchestrator.classify("Termine la tâche 1.")
         assertTrue(completeIntent is BozerIntent.SecretaryCompleteTask)
         val completed = orchestrator.respond(
             listOf(ChatMessage(role = "user", content = "Termine la tâche 1")),
@@ -298,6 +298,68 @@ class ChatRepositoryInstrumentedTest {
         assertTrue(answer.contains("mode Hors ligne", ignoreCase = true))
         assertTrue(answer.contains("aucune recherche Internet n'a été effectuée", ignoreCase = true))
         assertTrue("Le moteur local ne doit pas recevoir une demande de recherche interdite.", model.prompts.isEmpty())
+    }
+
+    @Test
+    fun invalidOrPastReminderRequestsClarificationWithoutCreatingTask() = runBlocking {
+        val orchestrator = BozerOrchestrator(repository)
+        val intent = orchestrator.classify(
+            "Rappelle-moi demain à 99 h de faire la vaisselle"
+        )
+
+        assertTrue("Une heure invalide doit demander une précision.", intent is BozerIntent.Clarification)
+        val answer = orchestrator.respond(
+            listOf(ChatMessage(role = "user", content = "Rappelle-moi demain à 99 h de faire la vaisselle")),
+            intent
+        )
+        assertTrue(answer.contains("invalide", ignoreCase = true))
+        assertTrue("Aucune tâche ne doit être enregistrée pour une échéance invalide.", repository.secretaryTasks().isEmpty())
+    }
+
+    @Test
+    fun numberedSecretaryTaskCanBeCompletedSafely() = runBlocking {
+        repository.addSecretaryTask("Préparer le dossier BOZER")
+        val orchestrator = BozerOrchestrator(repository)
+        val intent = orchestrator.classify("Termine la tâche 1.")
+
+        assertTrue(intent is BozerIntent.SecretaryCompleteTask)
+        val answer = orchestrator.respond(
+            listOf(ChatMessage(role = "user", content = "Termine la tâche 1.")),
+            intent
+        )
+        assertTrue(answer.contains("marquée comme terminée", ignoreCase = true))
+        assertTrue(repository.secretaryTasks().single().isCompleted)
+    }
+
+    @Test
+    fun phoneActionsExposeAConfirmationStepInTheirPlan() {
+        val orchestrator = BozerOrchestrator(repository)
+        val plan = orchestrator.plan("Envoie un SMS à +22670000000 : Je suis en route.")
+
+        assertTrue(plan.intent is BozerIntent.AndroidAction)
+        assertTrue(
+            "Une action téléphone doit inclure une étape de confirmation.",
+            plan.steps.any { it.requiresConfirmation }
+        )
+    }
+
+    @Test
+    fun emptyLocalModelOutputNeverBecomesAnEmptyAssistantReply() = runBlocking {
+        val blankModel = object : ConversationModel {
+            override val isLoaded: Boolean = true
+            override fun generate(prompt: String): String = "   "
+        }
+        val blankRepository = ChatRepository(database, blankModel, search).apply {
+            brainMode = BrainMode.OFFLINE
+            internetAvailable = { false }
+        }
+
+        val answer = blankRepository.reply(
+            listOf(ChatMessage(role = "user", content = "Explique-moi la gravité."))
+        )
+
+        assertTrue(answer.isNotBlank())
+        assertTrue(answer.contains("aucune réponse exploitable", ignoreCase = true))
     }
 
     private class RecordingRemoteClient : RemoteConversationClient {
