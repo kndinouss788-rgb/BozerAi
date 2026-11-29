@@ -303,6 +303,32 @@ internal class BozerAgentEngine(
     fun steps(id: Long) = store.steps(id)
     fun installedPlugins() = plugins.installed()
 
+    fun pendingApprovalSummary(missionId: Long): String? {
+        val step = store.steps(missionId).firstOrNull {
+            it.status == BozerAgentStore.STEP_WAITING_APPROVAL
+        } ?: return null
+        val input = runCatching { JSONObject(step.inputJson) }.getOrNull() ?: return step.label
+        return when (step.toolId) {
+            TOOL_CREATE_FILE -> {
+                val path = runCatching { normalizeWorkspacePath(input.getString("path")) }.getOrNull()
+                    ?: return "Créer un fichier dans l'espace privé BOZER."
+                val content = input.optString("content")
+                "Action : créer un fichier texte dans le stockage privé de BOZER.\\n" +
+                    "Destination : $path\\n" +
+                    "Taille : ${content.toByteArray(Charsets.UTF_8).size} octets.\\n" +
+                    "Aucun fichier existant avec un contenu différent ne sera écrasé. Le contenu restera dans l'espace privé de l'application."
+            }
+            TOOL_INSTALL_PLUGIN -> {
+                val manifest = runCatching { JSONObject(input.getString("manifest")) }.getOrNull()
+                    ?: return "Installer un plugin local BOZER."
+                "Action : installer le plugin local « ${manifest.optString("name")} ».\\n" +
+                    "Identifiant : ${manifest.optString("id")}.\\n" +
+                    "Seul l'adaptateur local déclaré template_reply sera activé ; aucun script ni accès réseau ne sera exécuté."
+            }
+            else -> step.label
+        }
+    }
+
     fun createFileMission(title: String, relativePath: String, content: String): Long {
         val path = normalizeWorkspacePath(relativePath)
         require(content.toByteArray(Charsets.UTF_8).size <= MAX_WORKSPACE_FILE_BYTES) {
