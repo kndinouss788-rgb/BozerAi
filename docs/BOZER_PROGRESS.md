@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**64 % de l'implémentation du produit final.**
+**66 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -20,6 +20,12 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Terminer ou supprimer une tâche annule son rappel ; la date d'échéance est conservée dans SQLite tant que la tâche reste active.
 - Les permissions d'alarmes exactes et de notifications sont vérifiées avant d'annoncer la programmation. Le classificateur comprend également les commandes explicites de type « rappelle-moi demain à 18 h de … » et « rappelle-moi de … demain à 18 h » ; les heures passées ou invalides ne sont pas programmées.
 - Aucun téléphone, émulateur, build ou test automatisé n'a été utilisé pendant cette modification.
+
+### DOCUMENTS — création PDF locale (29 novembre)
+- Ajout d'un écran DOCUMENTS accessible directement depuis le Terminal.
+- Génération locale de PDF multi-pages avec retour à la ligne, sauts de page et pied de page.
+- L'utilisateur choisit l'emplacement de sauvegarde via le sélecteur Android ; aucun accès général aux fichiers n'est demandé.
+- La lecture/extraction PDF, DOCX, modèles et mise en page avancée restent à réaliser.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
@@ -75,7 +81,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | En développement — reconnaissance Android et TTS avec callbacks de plage | Interruption complète, états visibles, synchronisation effective sur moteurs TTS variés et options vocales |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Sept modules | SECRETARY dispose d'un cycle de tâches local et de rappels Android datés depuis l'écran | Ajouter l'analyse vocale de dates relatives, puis construire BUSINESS, AGENT, RESEARCH, DOCUMENTS et DEVELOPER |
+| P5 — Sept modules | SECRETARY dispose de tâches et rappels Android ; DOCUMENTS démarre avec la création PDF locale | Ajouter l'analyse vocale de dates relatives, la lecture PDF et DOCX, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
@@ -86,7 +92,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 3. Finaliser les états et interruptions vocales.
 4. Terminer la sécurité et le journal des actions Android.
 5. Renforcer la recherche multi-sources et le RAG mémoire.
-6. Construire les modules spécialisés restants : BUSINESS, AGENT, RESEARCH, DOCUMENTS, TRANSLATOR et DEVELOPER.
+6. Compléter DOCUMENTS avec lecture PDF et DOCX, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER.
 7. Terminer la finition visuelle et l'écran de diagnostic.
 8. Préparer le lancement seulement quand le produit intégré est prêt.
 
