@@ -390,7 +390,7 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF6F8F9)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(
             modifier = Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -402,19 +402,19 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 modifier = Modifier
                     .background(Color.White, RoundedCornerShape(15.dp))
                     .padding(horizontal = 13.dp, vertical = 9.dp),
-                color = Color(0xFF71858D),
+                color = Color(0xFF4E9186),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 "Créer un document",
-                color = Color(0xFF202A2F),
+                color = Color(0xFF1C3035),
                 fontSize = 23.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 "Importe un PDF ou Word, extrait son texte, corrige-le puis exporte en PDF ou DOCX. Tout reste sur le téléphone.",
-                color = Color(0xFF7B898F),
+                color = Color(0xFF71858A),
                 fontSize = 12.sp,
                 lineHeight = 17.sp
             )
@@ -427,7 +427,7 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFE8EEF0),
+                    containerColor = Color(0xFFDDEBE5),
                     contentColor = Color(0xFF202A2F)
                 )
             ) {
