@@ -114,7 +114,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Menu supérieur avec historique, Terminal, nouvelle conversation et réglages.
 - Terminal inférieur accessible avec « + » et double tapotement dans la zone de saisie.
 - Écran dédié de réglages : cerveau/réseau, voix, mémoire, confidentialité, permissions, bulle flottante, stockage, journal des actions et diagnostic.
-- Le Terminal présente des intentions ; ses raccourcis ne sont pas vendus comme sept modules complets.
+- Le Terminal ouvre maintenant directement les espaces dédiés SECRETARY, DOCUMENTS et BUSINESS ; les raccourcis AGENT et DEVELOPER restent des intentions à construire.
 
 ## État des phases du dossier maître
 
@@ -125,7 +125,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | Synthèse neurale masculine M2 hors ligne, reconnaissance on-device Android 12+, interruption et gate de licence intégrés | Validation audio réelle, qualité du français, latence, RAM et fluidité sur appareils cibles ; développer ultérieurement un timbre exclusif BOZER |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Sept modules | SECRETARY dispose de tâches et rappels Android ; DOCUMENTS importe/exporte du DOCX textuel et crée des PDF | Ajouter l'analyse vocale des dates, l'extraction PDF, la mise en forme DOCX avancée, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER |
+| P5 — Modules métier | SECRETARY (tâches/rappels), DOCUMENTS (import PDF/Word, extraction PDF textuelle, export), BUSINESS (recettes/dépenses, bilans, reçus PDF et export CSV) sont intégrés au code | Validation finale ; OCR des PDF scannés, mise en forme DOCX avancée ; construire AGENT, RESEARCH et DEVELOPER |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
@@ -137,7 +137,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 4. **Actions Android** — exécution vérifiée, confirmations, permissions, gestion des alarmes, résultats et journal.
 5. **Recherche et mémoire** — sources fiables, robustesse réseau, citations/liens, recherche mémoire et suppression/export.
 6. **DOCUMENTS** — extraction PDF, amélioration DOCX, modèles et formats.
-7. **BUSINESS** — outils utiles du module, workflows, résultats vérifiables.
+7. **BUSINESS** — suivi local des recettes/dépenses, bilans et reçus PDF. Code intégré — validation finale différée.
 8. **AGENT et DEVELOPER** — missions multi-étapes, fichiers/code, confirmations et reprise.
 9. **Interface finale** — design perle/liquid glass, navigation, animations, accessibilité, diagnostics.
 10. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
@@ -151,7 +151,7 @@ Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque s
 - La latence, la qualité en français, la RAM, la chauffe et la batterie ne sont pas mesurées.
 - La disponibilité réelle du flux Bing RSS n'est pas confirmée ; Wikipédia reste la source de repli.
 - Le mode distant et l'erreur historique `invalid_client_id` ne sont pas certifiés corrigés.
-- Les sept modules ne sont pas encore construits. Les raccourcis Terminal ne remplacent pas leurs outils.
+- Les outils dédiés SECRETARY, DOCUMENTS et BUSINESS sont désormais intégrés au code ; AGENT, RESEARCH et DEVELOPER restent à construire.
 - Les comportements Android dépendent des permissions, du fabricant et des services installés ; leur statut reste « en développement » tant qu'ils ne sont pas vérifiés.
 
 ## Discipline de livraison
@@ -168,8 +168,8 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 ### Étape 6 — DOCUMENTS (fonctionnalités de base intégrées, 29 novembre)
 - Vérification du code `BozerDocuments.kt` : création PDF multipage, export DOCX Open XML, import de texte depuis DOCX standard, édition du contenu dans l'écran Android, choix de destination via Storage Access Framework.
 - Le registre des capacités de `BozerBrain` a été ajusté : documents de base sont disponibles, avec une description de leur portée (pas un traitement documentaire complet).
-- Limites confirmées : extraction de texte PDF non implémentée ; styles avancés, tableaux et images DOCX ne sont pas conservés ; aucun build/test/appareil n'a été exécuté.
-- **État : étape 6 terminée pour le périmètre de création PDF/DOCX et import Word simple.** La lecture/extraction PDF et la mise en page avancée restent hors périmètre actuel.
+- Limites initiales : styles avancés, tableaux et images DOCX ne sont pas conservés. L'extraction de texte PDF a été intégrée dans l'extension décrite ci-dessous ; aucun build/test/appareil n'a été exécuté.
+- **État : étape 6 intégrée au code** pour l'import DOCX, l'extraction textuelle des PDF et la création PDF/DOCX. L'OCR des PDF scannés et la mise en page Word avancée restent hors périmètre.
 
 
 ### Étape 6 — DOCUMENTS : extraction PDF ajoutée (29 novembre 2026)
@@ -179,3 +179,14 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - L'import Word textuel existant est conservé. Styles, tableaux et images Word ne sont pas garantis.
 - Intégration code et commits : dépendance PDFBox `3a75443`, import PDF `57ab789`, registre de capacité `faf8b05`.
 - Aucun build, test automatisé ou essai sur appareil n'a été exécuté. Cette fonctionnalité est intégrée au code mais reste à valider lors de l'étape de validation finale.
+
+### Étape 7 — BUSINESS (29 novembre 2026)
+- Création d'un vrai espace BUSINESS accessible depuis le Terminal BOZER ; le raccourci ouvre le module au lieu de préparer une phrase générique.
+- Registre local de recettes et dépenses dans une base SQLite séparée de la base de conversations, avec libellé, client/fournisseur facultatif, montant entier en FCFA, moyen de paiement indiqué et horodatage.
+- Tableau de bord avec recettes, dépenses et solde net de la journée, ainsi qu'un récapitulatif du mois en cours.
+- Historique filtrable (tout, recettes, dépenses), suppression après confirmation et validation des libellés/montants positifs.
+- Génération locale d'un reçu PDF pour une recette et export CSV du registre (jusqu'à 10 000 opérations) via le sélecteur de fichiers Android.
+- Le moyen de paiement est uniquement une indication de suivi : aucune collecte, initiation ou réception de paiement, intégration CinetPay/Orange Money ni facturation fiscale certifiée n'est simulée.
+- Tests instrumentés ajoutés pour le calcul recettes/dépenses/solde, la persistance, le refus des entrées invalides et la suppression ; ils n'ont pas été exécutés.
+- Commits de l'étape : module fc9a678, raccourci Terminal 18c33ec, navigation 76804c6, registre d041c1e, tests 520d36a, ajustement du formulaire dd67b99.
+- **État : périmètre BUSINESS de suivi d'activité intégré au code ; compilation, tests et validation sur téléphone restent différés à la validation finale.**
