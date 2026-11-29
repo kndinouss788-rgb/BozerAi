@@ -14,7 +14,7 @@ LICENSE_FILE="$ASSETS_DIR/BOZER_MODEL_LICENSE.txt"
 VOICE_REPO="csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
 VOICE_REVISION="cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4"
 VOICE_DIR="$ASSETS_DIR/bozer-voice"
-VOICE_LICENSE_URL="https://huggingface.co/Supertone/supertonic-3/resolve/main/LICENSE"
+VOICE_LICENSE_URL="https://huggingface.co/Supertone/supertonic-3/resolve/724fb5a/LICENSE"
 SHERPA_LICENSE_URL="https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.3/LICENSE"
 VOICE_FILES=(
   "duration_predictor.int8.onnx"
