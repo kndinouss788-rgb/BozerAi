@@ -334,6 +334,31 @@ class ChatRepositoryInstrumentedTest {
     }
 
     @Test
+    fun numberedTaskReferencesUseTheSameOrderAsTheFullDisplayedList() = runBlocking {
+        repository.addSecretaryTask("Dossier Alpha")
+        repository.addSecretaryTask("Dossier Beta")
+        val orchestrator = BozerOrchestrator(repository)
+
+        val firstIntent = orchestrator.classify("Termine la tâche 1")
+        val firstReply = orchestrator.respond(
+            listOf(ChatMessage(role = "user", content = "Termine la tâche 1")),
+            firstIntent
+        )
+        assertTrue(firstReply.contains("Dossier Beta"))
+        assertTrue(repository.secretaryTasks().first { it.title == "Dossier Beta" }.isCompleted)
+
+        val secondIntent = orchestrator.classify("Termine la tâche 2")
+        val secondReply = orchestrator.respond(
+            listOf(ChatMessage(role = "user", content = "Termine la tâche 2")),
+            secondIntent
+        )
+        assertTrue("Le numéro 2 doit encore désigner la deuxième ligne affichée, même terminée.",
+            secondReply.contains("déjà marquée comme terminée", ignoreCase = true))
+        assertFalse("BOZER ne doit pas terminer une autre tâche après un changement d'ordre.",
+            repository.secretaryTasks().first { it.title == "Dossier Alpha" }.isCompleted)
+    }
+
+    @Test
     fun phoneActionsExposeAConfirmationStepInTheirPlan() {
         val orchestrator = BozerOrchestrator(repository)
         val plan = orchestrator.plan("Envoie un SMS à +22670000000 : Je suis en route.")
