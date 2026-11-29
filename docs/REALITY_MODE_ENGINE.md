@@ -49,5 +49,25 @@ Chaque outil enregistré expose: identifiant stable, description, schéma d'argu
 - [ ] Mode hors ligne limité aux outils locaux, sans fausse affirmation de recherche web.
 - [ ] Tests unitaires/instrumentés couvrent les états, permissions, erreurs, reprises, doublons et approbations; tests exécutés et compilation seulement à l'étape finale de validation.
 
-## Statut
-Architecture et critères documentés. L'intégration réelle dans le moteur BOZER est le travail de développement à réaliser pour cette étape; ce document ne marque pas la fonctionnalité comme opérationnelle.
+## État de livraison — V1 intégrée (29 novembre 2026)
+
+La première version est raccordée au chat BOZER et à l'écran AGENT. Le classificateur reconnaît des formulations de demande d'exécution, crée une mission persistante `REALITY_GOAL`, produit un plan Markdown local à partir de règles déterministes, valide le plan et le chemin, puis attend une confirmation explicite avant l'écriture. Après approbation, le moteur crée le fichier, le relit et compare son empreinte SHA-256.
+
+### Critères réalisés dans la V1
+- [x] Une demande d'objectif crée une mission persistante avec quatre étapes ordonnées.
+- [x] Plan et progression apparaissent dans l'écran AGENT; une demande depuis le chat ouvre cet écran.
+- [x] L'exécution utilise uniquement les outils déclarés du moteur existant.
+- [x] Une étape n'est terminée qu'après retour d'un outil et preuve vérifiable.
+- [x] La création du fichier attend une approbation précise.
+- [x] Le stockage des missions et la reprise des étapes interrompues sont réutilisés.
+- [x] Le parcours local ne dépend pas d'un abonnement ou d'une API payante.
+
+### Travail restant avant la promesse complète
+- [ ] Utiliser le cerveau local pour générer/adapter un plan structuré, puis valider ce plan avant de l'exécuter.
+- [ ] Connecter réellement les outils DOCUMENTS, BUSINESS, RESEARCH et les actions Android au registre de missions avec leurs contrats et leurs preuves.
+- [ ] Détecter les erreurs d'outil, proposer des alternatives et reprendre sans répéter les effets déjà réalisés.
+- [ ] Afficher un rapport final unifié et différencier clairement les livrables, les actions accomplies et les décisions en attente.
+- [ ] Ajouter les tests pour classification, reprises, approbations, erreurs, absence de duplication et limites hors ligne; exécuter les tests et la compilation pendant l'étape finale.
+
+### Limites actuelles
+Le plan initial est généré par des règles locales déterministes, pas par un agent LLM autonome. La V1 exécute la préparation et la vérification d'un dossier de mission local. Elle ne prétend pas réaliser automatiquement toutes les actions métier du plan. Aucun service payant ou réseau n'est nécessaire pour ce parcours de base. Aucun build, test ou essai sur téléphone n'a été exécuté.
