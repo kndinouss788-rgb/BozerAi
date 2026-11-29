@@ -242,6 +242,32 @@ object BozerDocxExporter {
         .replace("'", "&apos;")
 }
 
+/** Extracts selectable PDF text locally. Scanned/image-only PDFs may return no text. */
+object BozerPdfTextImporter {
+    private const val MAX_PDF_BYTES = 20 * 1024 * 1024
+    private const val MAX_TEXT_CHARS = 40_000
+    private const val MAX_PAGES = 200
+
+    fun read(context: Context, uri: Uri): String {
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Android n'a pas ouvert le PDF choisi.")
+        input.use { stream ->
+            val bytes = stream.readBytes()
+            require(bytes.size <= MAX_PDF_BYTES) { "Le PDF dépasse la limite de 20 Mo." }
+            com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(context)
+            com.tom_roush.pdfbox.pdmodel.PDDocument.load(bytes).use { document ->
+                require(document.numberOfPages <= MAX_PAGES) { "Le PDF dépasse 200 pages." }
+                val stripper = com.tom_roush.pdfbox.text.PDFTextStripper()
+                val text = stripper.getText(document).take(MAX_TEXT_CHARS).trim()
+                require(text.isNotBlank()) {
+                    "Aucun texte extractible. Ce PDF est peut-être un scan ou une image."
+                }
+                return text
+            }
+        }
+    }
+}
+
 /** Reads plain text from the main Word document part, without uploading it. */
 object BozerDocxImporter {
     private const val MAX_XML_BYTES = 2 * 1024 * 1024
@@ -307,18 +333,20 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
     var pendingBody by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Importe un fichier Word ou rédige un document à exporter.") }
 
-    val openDocx = rememberLauncherForActivityResult(
+    val openDocument = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            runCatching { BozerDocxImporter.read(context, uri) }
-                .onSuccess { imported ->
-                    body = imported
-                    status = "Texte Word importé. Tu peux le corriger avant export."
-                }
-                .onFailure { error ->
-                    status = "Le document Word n'a pas pu être lu : " + (error.message ?: "erreur inconnue")
-                }
+            runCatching {
+                val type = context.contentResolver.getType(uri).orEmpty()
+                if (type.contains("pdf", ignoreCase = true)) BozerPdfTextImporter.read(context, uri)
+                else BozerDocxImporter.read(context, uri)
+            }.onSuccess { imported ->
+                body = imported
+                status = "Texte extrait. Tu peux le corriger avant export."
+            }.onFailure { error ->
+                status = "Le document n'a pas pu être lu : " + (error.message ?: "erreur inconnue")
+            }
         }
     }
 
@@ -385,15 +413,15 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "Importe un fichier Word, modifie son contenu puis exporte-le en PDF ou DOCX. Tout est traité sur le téléphone.",
+                "Importe un PDF ou Word, extrait son texte, corrige-le puis exporte en PDF ou DOCX. Tout reste sur le téléphone.",
                 color = Color(0xFF7B898F),
                 fontSize = 12.sp,
                 lineHeight = 17.sp
             )
             Button(
                 onClick = {
-                    openDocx.launch(
-                        arrayOf("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                    openDocument.launch(
+                        arrayOf("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -403,7 +431,7 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                     contentColor = Color(0xFF202A2F)
                 )
             ) {
-                Text("Importer un fichier Word")
+                Text("Importer un PDF ou Word")
             }
             OutlinedTextField(
                 value = title,
@@ -464,7 +492,7 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 Text("Exporter en Word (.docx)", color = Color.White)
             }
             Text(
-                "La lecture de PDF et la mise en page Word avancée restent à ajouter. L'accès aux fichiers est limité aux documents choisis.",
+                "Les PDF contenant du texte sélectionnable et les DOCX simples sont lus localement. Les PDF scannés sans texte ne sont pas OCR. L'accès est limité aux fichiers choisis.",
                 color = Color(0xFF7B898F),
                 fontSize = 10.sp,
                 lineHeight = 15.sp
