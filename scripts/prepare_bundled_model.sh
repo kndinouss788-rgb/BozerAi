@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ASSETS_DIR="\${1:?Usage: prepare_bundled_model.sh app/src/main/assets}"
+ASSETS_DIR="${1:?Usage: prepare_bundled_model.sh app/src/main/assets}"
 MODEL_REVISION="dd26da440ef0330c47919d1ecae0966d24022222"
 MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/$MODEL_REVISION/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true"
 LICENSE_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/$MODEL_REVISION/LICENSE"
@@ -51,7 +51,7 @@ curl --fail --location --retry 3 "$LICENSE_URL" --output "$LICENSE_FILE"
 test -s "$LICENSE_FILE"
 
 echo "Downloading the pinned Supertonic 3 French neural voice assets..."
-for file in "\${VOICE_FILES[@]}"; do
+for file in "${VOICE_FILES[@]}"; do
   curl --fail --location --retry 5 --retry-delay 3 \
     "https://huggingface.co/$VOICE_REPO/resolve/$VOICE_REVISION/$file?download=true" \
     --output "$VOICE_DIR/$file"
@@ -76,7 +76,7 @@ test -s "$VOICE_DIR/SHERPA-ONNX-APACHE-2.0-LICENSE.txt"
 
 (
   cd "$VOICE_DIR"
-  sha256sum "\${VOICE_FILES[@]}" > SHA256SUMS
+  sha256sum "${VOICE_FILES[@]}" > SHA256SUMS
 )
 
 cat > "$VOICE_DIR/SOURCE.txt" <<EOF
