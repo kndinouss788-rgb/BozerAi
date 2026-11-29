@@ -627,6 +627,7 @@ internal fun BozerChatExperience(
                 onPreviewVoice = {
                     voiceOutput.speak("Bonjour. Je suis BOZER. Je suis prêt à t'aider, même sans connexion Internet.")
                 },
+                onManageVoice = { activity.openTextToSpeechSettings() },
                 microphoneGranted = activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED,
                 exactAlarmsAllowed = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
