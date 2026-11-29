@@ -115,7 +115,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Messages différenciés par matière, couleur et silhouette ; apparition douce avec fondu, translation et léger changement d'échelle.
 - Barre supérieure avec transition animée entre accueil et conversation ; champ de saisie retravaillé avec reflet discret et commande d'envoi mise en évidence quand le texte est prêt.
 - Transitions d'ouverture et de fermeture ajoutées aux panneaux Terminal, Documents, Business, Developer, Agent, historique, Secretary, réglages et mémoire.
-- Les écrans Business, Documents et Developer laissent apparaître le même fond animé et reprennent la nouvelle palette vert profond, jade, ivoire et lavande.
+- Les écrans Business, Documents, Developer, Agent, Secretary, Réglages et Historique partagent le fond animé ; leurs en-têtes réutilisent le noyau vivant et la palette vert profond, jade, ivoire et lavande. Le Terminal adopte un panneau dégradé assorti.
 - Les boutons principaux ont des libellés accessibles pour les lecteurs d'écran ; les commandes tactiles principales conservent des cibles d'environ 40 à 44 dp.
 - Les effets sont calculés localement avec Jetpack Compose Canvas/Animation : aucune vidéo distante, aucun service graphique payant et aucune image lourde ajoutée au paquet.
 - **État : intégration du design et des transitions terminée dans le code.** Les contrôles visuels, la fluidité, la consommation et l'accessibilité doivent encore être vérifiés sur téléphones réels pendant la validation finale.
