@@ -21,7 +21,8 @@ BOZER AI is a native Android personal assistant being built around one conversat
 - llama.cpp native inference through JNI, with the NDK/CMake toolchain pinned in Gradle.
 - SQLite chat history, explicit memories, correction/deletion and a user-triggered JSON export to the clipboard.
 - Local-first brain router (Automatique / Hors ligne) and optional HTTPS gateway mode (En ligne).
-- Android TextToSpeech output with character-range progress callbacks for highlighting the exact spoken text, plus Android speech recognition input.
+- Android TextToSpeech output constrained to installed French voices that do not require a network connection; a BOZER signature profile sets a measured pace and lower register, with character-range callbacks for synchronized text highlighting.
+- Voice dictation uses Android's on-device SpeechRecognizer on Android 12+ when an on-device engine is installed; it does not silently fall back to a network recognizer. Older Android versions or devices without an offline French pack report that offline dictation is unavailable.
 - Confirmed Android actions: app launch requests, direct exact AlarmManager scheduling (with permission gates and reboot restoration), dialer handoff, and SMS draft handoff without auto-send.
 - SQLite action journal with timestamps and truthful states; phone numbers and SMS bodies are deliberately omitted from journal entries.
 - An opt-in floating bubble that opens BOZER; no microphone or action execution from the overlay.
@@ -42,7 +43,7 @@ The model's French answer quality, first-load time, response latency, RAM use, h
 |---|---|---|
 | Conversation | Chat screen, bounded multi-turn local prompt, rolling extractive context, explicit memory selection, local/remote routing and empty-output recovery | Compile and run source-level regressions in final validation; semantic memory retrieval and interrupted-generation recovery remain future work |
 | Memory | SQLite history, explicit remembered facts, edit/forget/clear, relevance retrieval, JSON export | Better semantic retrieval, stronger deletion/retention controls and encryption strategy |
-| Voice | Android speech recognition request; French TTS with character-range callbacks and synchronized text highlight | Improve user-visible states, interruption behavior and device fallback handling |
+| Voice | French offline-only TTS voice selection, BOZER pace/pitch profile, character-range highlighting, on-device dictation on Android 12+ and a voice preview in settings | A separately bundled proprietary BOZER neural timbre is not yet included; real-time quality depends on the installed offline French voice and target-device recognition pack |
 | Phone actions | App launch, alarms, dialer/SMS handoff, privacy-conscious action journal, intent classification and auditable plans with confirmation gates | Add more action types and complete final verification across Android permission/device variants |
 | Research | Explicit search via public Bing RSS plus French Wikipedia fallback, bounded responses, provenance, links and dates when supplied | Verify external endpoint reliability, improve extraction/ranking and add official/institutional sources |
 | Terminal and settings | Lower Terminal via + or double-tap; full-screen settings; history, voice, privacy, memory, action journal and diagnostics | Polish adaptive animations, history browsing/search, reduce-effects option and final information architecture |
@@ -81,7 +82,7 @@ The final Android package job is deliberately **manual-only**. The APK build and
 - In **En ligne** mode, the chat context needed for a reply is sent to the configured BOZER HTTPS gateway. Its provider, policy, reliability and costs must be reviewed before enabling it for users.
 - Search is only called after an explicit search request. Search results are untrusted data, not assistant instructions.
 - Research uses a public Bing RSS endpoint and French Wikipedia as fallback. The Bing endpoint is not an authenticated service contract and can be throttled or changed; BOZER must report source failure rather than invent results.
-- Microphone permission is requested only when the user asks to speak. The current speech provider may apply its own network processing; BOZER requests offline recognition where available but cannot force the provider to honor it.
+- Microphone permission is requested only when the user asks to speak. Dictation is created through Android's on-device recognizer only; no cloud-recognition fallback is launched. French offline language-pack availability varies by device.
 - No always-on wake-word listener is implemented. The “BOZER” wake word remains a later opt-in feature, not a current claim.
 - Floating overlay access is optional and user-controlled.
 - Payment, subscription, ads and paid-provider routing are not represented as active product features.
