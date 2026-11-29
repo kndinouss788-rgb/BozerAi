@@ -78,10 +78,9 @@ private val BozerAccent = Color(0xFF4E9186)
 private val BozerWhite = Color(0xFFFFFEFA)
 
 /**
- * Final visual direction for the first public BOZER interface:
- * pearl-white glass, quiet silver details, one conversation surface and
- * visible shortcuts that prepare natural-language commands without faking
- * Android capabilities that are not connected yet.
+ * BOZER's Living Core experience: a prismatic, atmospheric conversation space
+ * with a single fluid visual signature, clear controls and restrained motion.
+ * The interface only presents actions that are connected to real app behavior.
  */
 @Composable
 internal fun BozerChatExperience(
