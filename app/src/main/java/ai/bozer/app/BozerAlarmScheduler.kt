@@ -71,7 +71,7 @@ object BozerAlarmStore {
 
     private fun write(context: Context, items: List<StoredBozerAlarm>) {
         val json = org.json.JSONArray()
-        items.take(30).forEach { item ->
+        items.takeLast(100).forEach { item ->
             json.put(
                 org.json.JSONObject()
                     .put("requestCode", item.requestCode)
@@ -140,6 +140,82 @@ object BozerAlarmScheduler {
         }
     }
 
+    private const val SECRETARY_REMINDER_BASE = 1_000_000_000
+    private const val MAX_SECRETARY_REMINDER_ID = 100_000_000L
+
+    private fun secretaryRequestCode(taskId: Long): Int =
+        SECRETARY_REMINDER_BASE + (taskId % MAX_SECRETARY_REMINDER_ID).toInt()
+
+    /**
+     * Schedule a real Android alarm for a local SECRETARY task.
+     * This shares BOZER's reboot-restored alarm store and respects Android's
+     * exact-alarm and notification permission gates.
+     */
+    fun scheduleSecretaryReminder(
+        context: Context,
+        task: SecretaryTask,
+        triggerAtMillis: Long
+    ): AlarmScheduleResult {
+        if (task.id <= 0L || task.isCompleted) {
+            return AlarmScheduleResult(AlarmScheduleState.FAILED, "Cette tâche ne peut pas recevoir de rappel.")
+        }
+        if (triggerAtMillis <= System.currentTimeMillis()) {
+            return AlarmScheduleResult(AlarmScheduleState.FAILED, "Choisis une date et une heure situées dans le futur.")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val manager = context.getSystemService(AlarmManager::class.java)
+            if (!manager.canScheduleExactAlarms()) {
+                return AlarmScheduleResult(
+                    AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION,
+                    "Autorise les alarmes exactes pour que BOZER puisse déclencher ce rappel à l'heure prévue."
+                )
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return AlarmScheduleResult(
+                AlarmScheduleState.NEED_NOTIFICATION_PERMISSION,
+                "Autorise les notifications BOZER pour recevoir le rappel."
+            )
+        }
+
+        val alarm = StoredBozerAlarm(
+            requestCode = secretaryRequestCode(task.id),
+            triggerAtMillis = triggerAtMillis,
+            label = "SECRETARY: ${task.title}".take(100)
+        )
+        return try {
+            scheduleSaved(context, alarm)
+            val formatted = Instant.ofEpochMilli(triggerAtMillis)
+                .atZone(java.time.ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", java.util.Locale.FRANCE))
+            AlarmScheduleResult(
+                AlarmScheduleState.SCHEDULED,
+                "Rappel SECRETARY programmé pour « ${task.title} » le $formatted. Android a accepté l'alarme."
+            )
+        } catch (error: SecurityException) {
+            AlarmScheduleResult(
+                AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION,
+                "Android a refusé l'alarme exacte. Autorise cette fonction puis réessaie."
+            )
+        } catch (error: Exception) {
+            AlarmScheduleResult(
+                AlarmScheduleState.FAILED,
+                "Le rappel n'a pas été programmé : " + (error.message ?: "erreur Android inconnue")
+            )
+        }
+    }
+
+    fun cancelSecretaryReminder(context: Context, taskId: Long) {
+        if (taskId <= 0L) return
+        val requestCode = secretaryRequestCode(taskId)
+        BozerAlarmStore.all(context)
+            .firstOrNull { it.requestCode == requestCode }
+            ?.let { cancel(context, it) }
+    }
+
     fun cancel(context: Context, alarm: StoredBozerAlarm) {
         val manager = context.getSystemService(AlarmManager::class.java)
         val broadcast = Intent(context, BozerAlarmReceiver::class.java)
@@ -206,7 +282,7 @@ object BozerAlarmScheduler {
                 "Réveils BOZER",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications des réveils programmés par BOZER"
+                description = "Notifications des réveils et rappels SECRETARY programmés par BOZER"
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
@@ -225,10 +301,16 @@ object BozerAlarmScheduler {
         )
         // BOZER targets Android 8.0+ (minSdk 26), so a channel-backed builder is always available.
         val notification = Notification.Builder(context, CHANNEL_ID)
+        val isSecretaryReminder = alarm.label.startsWith("SECRETARY: ")
+        val notificationText = if (isSecretaryReminder) {
+            alarm.label.removePrefix("SECRETARY: ").ifBlank { "Ta tâche arrive à échéance." }
+        } else {
+            "Ton réveil est arrivé."
+        }
         notification
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("C'est l'heure — BOZER")
-            .setContentText("Ton réveil est arrivé.")
+            .setContentTitle(if (isSecretaryReminder) "Rappel — BOZER" else "C'est l'heure — BOZER")
+            .setContentText(notificationText)
             .setCategory(Notification.CATEGORY_ALARM)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
