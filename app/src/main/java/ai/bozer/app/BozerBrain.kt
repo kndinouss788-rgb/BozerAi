@@ -183,10 +183,18 @@ class BozerOrchestrator(
     }
 
     private fun extractSecretaryTask(text: String): BozerIntent.SecretaryAddTask? {
-        val match = Regex(
-            """^(?:ajoute|ajouter|note|inscris)\s+(?:à\s+ma\s+liste|une\s+tâche|une\s+tache|comme\s+tâche)\s*[:,-]?\s*(.+)$""",
-            RegexOption.IGNORE_CASE
-        ).find(text.trim()) ?: return null
+        val normalized = text.trim()
+        val patterns = listOf(
+            Regex(
+                """^(?:ajoute|ajouter|note|inscris)\s+(?:à\s+ma\s+liste|une\s+tâche|une\s+tache|comme\s+tâche)\s*[:,-]?\s*(.+)$""",
+                RegexOption.IGNORE_CASE
+            ),
+            Regex(
+                """^(?:rappelle[- ]moi\s+de|n'oublie\s+pas\s+de|ne\s+pas\s+oublier\s+de|je\s+dois)\s+(.+)$""",
+                RegexOption.IGNORE_CASE
+            )
+        )
+        val match = patterns.firstNotNullOfOrNull { it.find(normalized) } ?: return null
         val title = match.groupValues[1].trim().trimEnd('.', '!', '?')
         return title.takeIf { it.length in 2..180 }?.let(BozerIntent::SecretaryAddTask)
     }
