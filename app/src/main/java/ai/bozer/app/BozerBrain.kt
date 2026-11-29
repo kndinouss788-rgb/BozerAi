@@ -314,15 +314,15 @@ class BozerOrchestrator(
     private fun extractSecretaryTask(text: String): BozerIntent.SecretaryAddTask? {
         val normalized = text.trim().trimEnd('.', '!', '?')
         val dayPattern = """(demain|aujourd'hui|aujourd hui|ce soir|ce matin)"""
-        val timePattern = """(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{1,2}))?"""
+        val timePattern = """(\d{1,2})(?:\s*(?:h|:)\s*(\d{1,2}))?"""
 
         // Natural reminder order: "rappelle-moi demain à 18 h de faire X".
         val dayBeforeTask = Regex(
-            """^(?:rappelle[- ]moi|n'oublie pas|ne pas oublier)\\s+(?:de\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern\\s+(?:de\\s+)?(.+)$""",
+            """^(?:rappelle[- ]moi|n'oublie pas|ne pas oublier)\s+(?:de\s+)?$dayPattern\s+(?:à|a)\s*$timePattern\s+(?:de\s+)?(.+)$""",
             RegexOption.IGNORE_CASE
         ).find(normalized)
         if (dayBeforeTask != null) {
-            val title = dayBeforeTask.groupValues[5].trim()
+            val title = dayBeforeTask.groupValues[4].trim()
             val dueAt = resolveSecretaryDeadline(
                 dayBeforeTask.groupValues[1],
                 dayBeforeTask.groupValues[2],
@@ -334,11 +334,11 @@ class BozerOrchestrator(
         // Natural reminder order: "rappelle-moi de faire X demain à 18 h".
         val dayAfterTaskPatterns = listOf(
             Regex(
-                """^(?:rappelle[- ]moi\\s+de|n'oublie pas\\s+de|ne pas oublier\\s+de|je dois)\\s+(.+?)\\s+(?:pour\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern$""",
+                """^(?:rappelle[- ]moi\s+de|n'oublie pas\s+de|ne pas oublier\s+de|je dois)\s+(.+?)\s+(?:pour\s+)?$dayPattern\s+(?:à|a)\s*$timePattern$""",
                 RegexOption.IGNORE_CASE
             ),
             Regex(
-                """^(?:ajoute|ajouter|note|inscris)\\s+(?:à\\s+ma\\s+liste|une\\s+tâche|une\\s+tache|comme\\s+tâche)\\s*[:,-]?\\s*(.+?)\\s+(?:pour\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern$""",
+                """^(?:ajoute|ajouter|note|inscris)\s+(?:à\s+ma\s+liste|une\s+tâche|une\s+tache|comme\s+tâche)\s*[:,-]?\s*(.+?)\s+(?:pour\s+)?$dayPattern\s+(?:à|a)\s*$timePattern$""",
                 RegexOption.IGNORE_CASE
             )
         )
