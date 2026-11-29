@@ -297,10 +297,8 @@ RÈGLES :
             val initialUserMessage = olderTurns.firstOrNull { it.role == "user" && it.content.isNotBlank() }
             val summaryMessages = buildList {
                 initialUserMessage?.let { add(it) }
-                olderTurns.takeLast(MAX_SUMMARY_TURNS).forEach { message ->
-                    if (message != initialUserMessage) add(message)
-                }
-            }.distinct().let { selected ->
+                olderTurns.takeLast(MAX_SUMMARY_TURNS).forEach { add(it) }
+            }.distinctBy { it.role to it.content }.let { selected ->
                 if (selected.size > MAX_SUMMARY_TURNS) {
                     listOf(selected.first()) + selected.takeLast(MAX_SUMMARY_TURNS - 1)
                 } else selected
