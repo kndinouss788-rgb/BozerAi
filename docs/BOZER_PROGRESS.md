@@ -43,12 +43,12 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 ### Étape 2 — compréhension et planification des demandes (29 novembre)
 - Le flux réel de conversation dans BozerExperience passe par BozerOrchestrator : classification, création du plan, puis réponse ; les actions Android sont envoyées au dialogue de confirmation au lieu d'être exécutées directement.
 - Intentions prises en charge : conversation, recherche explicite, traduction, tâches SECRETARY (ajout, renommage, fin, liste) et actions Android déjà implémentées.
-- Le planificateur décrit les vérifications et les preuves attendues ; une étape planifiée n'est jamais considérée comme réussie avant le résultat réel.
+- Le planificateur décrit les vérifications et les preuves attendues ; une étape planifiée n'est jamais considérée comme réussie avant le résultat réel. Les rappels datés ont leur propre plan avec permissions Android, programmation AlarmManager et relecture SQLite.
 - Une demande vide reçoit une clarification. Une échéance de rappel invalide ou déjà passée reçoit une clarification et ne crée aucune tâche.
 - Le chemin de sauvegarde refuse également les échéances passées et les titres de tâche hors limites avant d'écrire en SQLite.
-- La fin d'une tâche peut utiliser son numéro dans l'ordre réellement affiché ; une tâche déjà terminée n'entraîne pas la sélection d'une autre tâche. Les correspondances textuelles ambiguës continuent de demander une précision.
+- La fin d'une tâche peut utiliser son numéro (y compris « numéro 2 ») dans l'ordre réellement affiché ; une tâche déjà terminée n'entraîne pas la sélection d'une autre tâche. Les correspondances textuelles ambiguës continuent de demander une précision. Le classificateur accepte aussi « traduis-moi … en anglais » et la ponctuation finale.
 - Tests de régression ajoutés pour les heures invalides, le numéro de tâche, la stabilité de l'ordre affiché et l'étape de confirmation d'une action Android. Ils n'ont pas été exécutés.
-- Commits clés : 7782a19, df8d080, 0b8f73e, 58ff40b, 77d4157, 16b04b8, 3a3a929, d69f450, 02e4860 et 25d88ac.
+- Commits clés : 7782a19, df8d080, 0b8f73e, 58ff40b, 77d4157, 16b04b8, 7908d71, 3a3a929, d69f450, 02e4860, 25d88ac et 794533d.
 - **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
 
 ### Cerveau et conversation
