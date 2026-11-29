@@ -624,8 +624,12 @@ internal fun BozerChatExperience(
                 actionRecords = actionRecords,
                 scheduledAlarms = scheduledAlarms,
                 onCancelAlarm = { alarm ->
+                    BozerAlarmScheduler.secretaryTaskIdForAlarm(alarm)?.let { taskId ->
+                        repository.updateSecretaryTaskDueAt(taskId, null)
+                    }
                     BozerAlarmScheduler.cancel(activity, alarm)
                     scheduledAlarms = BozerAlarmStore.all(activity)
+                    secretaryTasks = repository.secretaryTasks()
                 },
                 onManageMemory = {
                     memoryFacts = repository.rememberedFacts()
