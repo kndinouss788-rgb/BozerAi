@@ -346,7 +346,9 @@ internal fun BozerBusinessScreen(onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                BozerLivingOrb(size = 27.dp, active = false)
+                Spacer(Modifier.width(9.dp))
+                Column(Modifier.weight(1f)) {
                     Text("BOZER BUSINESS", color = BusinessInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
                     Text("Gestion simple de ton activité", color = BusinessMuted, fontSize = 12.sp)
                 }
