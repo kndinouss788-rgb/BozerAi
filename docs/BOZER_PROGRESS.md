@@ -157,3 +157,10 @@ Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque s
 ## Discipline de livraison
 
 Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les workflows Android et émulateur sont passés en déclenchement manuel uniquement. Ils ne doivent pas être lancés avant que l'intégration de la vision finale soit terminée. Les pourcentages mesurent le travail de code intégré et ne transforment jamais un test non exécuté en résultat positif.
+
+### Étape 5 — EYE_SEARCH et mémoire locale (29 novembre)
+- Recherche publique Android intégrée sans clé API : Bing RSS et Wikipédia français, sources indépendantes avec tolérance à l'échec, URLs HTTP(S) filtrées, résultats dédoublonnés et limites de taille réseau.
+- Recherche explicite en français routée par le cerveau ; en mode Hors ligne, ou sans connexion, BOZER indique qu'aucune recherche n'a été réalisée. Les résultats réellement reçus sont présentés comme données non fiables, bornés dans le prompt et accompagnés des sources.
+- Mémoire explicite SQLite : sauvegarde uniquement à partir d'une demande formulée (ex. « mémorise »), sélection de faits pertinents pour le contexte, modification/suppression, effacement et export JSON exposés par le dépôt/UI.
+- Les faits mémorisés sont séparés de l'historique conversationnel et limités dans le contexte du modèle ; le contenu des sources et souvenirs est neutralisé contre les marqueurs ChatML.
+- **État : fonctionnalités déjà présentes dans le code et inspectées ; cette étape ne nécessite pas de réécriture. Compilation, essais réseau et validation sur appareil restent non exécutés.**
