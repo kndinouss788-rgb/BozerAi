@@ -170,3 +170,12 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - Le registre des capacités de `BozerBrain` a été ajusté : documents de base sont disponibles, avec une description de leur portée (pas un traitement documentaire complet).
 - Limites confirmées : extraction de texte PDF non implémentée ; styles avancés, tableaux et images DOCX ne sont pas conservés ; aucun build/test/appareil n'a été exécuté.
 - **État : étape 6 terminée pour le périmètre de création PDF/DOCX et import Word simple.** La lecture/extraction PDF et la mise en page avancée restent hors périmètre actuel.
+
+
+### Étape 6 — DOCUMENTS : extraction PDF ajoutée (29 novembre 2026)
+- Ajout de PDFBox Android pour extraire localement le texte des PDF, sans envoi à un service externe.
+- Import depuis le sélecteur Android des PDF et DOCX dans le même écran DOCUMENTS, édition du texte extrait et export PDF/DOCX.
+- Limites de traitement PDF : 20 Mo, 200 pages et 40 000 caractères ; les PDF scannés/image sans couche textuelle ne sont pas OCR et sont signalés.
+- L'import Word textuel existant est conservé. Styles, tableaux et images Word ne sont pas garantis.
+- Intégration code et commits : dépendance PDFBox `3a75443`, import PDF `57ab789`, registre de capacité `faf8b05`.
+- Aucun build, test automatisé ou essai sur appareil n'a été exécuté. Cette fonctionnalité est intégrée au code mais reste à valider lors de l'étape de validation finale.
