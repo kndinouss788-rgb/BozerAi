@@ -291,12 +291,12 @@ internal fun BozerChatExperience(
                         buildString {
                             append("J'ai préparé ta mission Mode Réalité n°")
                             append(missionId)
-                            append(".\\n")
+                            append(".\n")
                             append(result.message)
                             if (result.waitingForApproval) {
-                                append("\\n\\nLe plan est prêt à être enregistré dans l'espace BOZER. Je n'ai encore rien écrit : confirme cette étape dans l'écran AGENT.")
+                                append("\n\nLe plan est prêt à être enregistré dans l'espace BOZER. Je n'ai encore rien écrit : confirme cette étape dans l'écran AGENT.")
                             } else if (result.status == BozerAgentStore.STATUS_FAILED) {
-                                append("\\nLa mission est conservée dans le journal pour diagnostic et reprise.")
+                                append("\nLa mission est conservée dans le journal pour diagnostic et reprise.")
                             }
                         }
                     } else {
