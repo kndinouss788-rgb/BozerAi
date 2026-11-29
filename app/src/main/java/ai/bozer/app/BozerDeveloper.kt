@@ -113,7 +113,7 @@ internal fun BozerDeveloperScreen(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Mission de développement", color = DevInk, fontWeight = FontWeight.SemiBold)
-                Text("Cet espace permet de créer, importer, modifier et exporter des fichiers de code. BOZER peut aider à concevoir des plugins et workflows dans la conversation, mais cette version n'exécute pas de scripts.", color = DevMuted, fontSize = 12.sp)
+                Text("Cet atelier édite les fichiers de projet. L'espace AGENT prépare des missions multi-étapes, crée des fichiers dans l'espace privé BOZER et installe des plugins déclaratifs après confirmation.", color = DevMuted, fontSize = 12.sp)
                 Button(onClick = { aboutOpen = true }, colors = ButtonDefaults.buttonColors(containerColor = DevInk)) {
                     Text("Comment construire un plugin ?", color = Color.White)
                 }
@@ -144,7 +144,7 @@ internal fun BozerDeveloperScreen(onClose: () -> Unit) {
     if (aboutOpen) AlertDialog(
         onDismissRequest = { aboutOpen = false },
         title = { Text("Plugins BOZER : architecture") },
-        text = { Text("Un plugin doit déclarer son nom, sa version, ses entrées et ses permissions, puis fournir un adaptateur BOZER approuvé. Les plugins déclaratifs et leurs permissions peuvent être préparés ici ou dans le chat. Cette édition n'exécute pas de code arbitraire : l'exécution autonome, l'accès au terminal et la modification de projets avec validations constituent les prochains travaux.") },
+        text = { Text("Un plugin BOZER déclare un identifiant, un nom, une version, des déclencheurs et un adaptateur autorisé. Le moteur actuel prend en charge template_reply : une réponse locale déclenchée par une phrase exacte, intégrée au chat après installation confirmée. Les plugins ne peuvent pas exécuter de code, accéder au réseau ou demander des permissions Android. L'agent sait aussi créer et vérifier des fichiers texte/code dans son espace privé. L'exécution de scripts et l'accès au terminal système restent volontairement désactivés.") },
         confirmButton = { TextButton(onClick = { aboutOpen = false }) { Text("Compris") } }
     )
 }
