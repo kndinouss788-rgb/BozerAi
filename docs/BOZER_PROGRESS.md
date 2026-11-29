@@ -190,3 +190,12 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - Tests instrumentés ajoutés pour le calcul recettes/dépenses/solde, la persistance, le refus des entrées invalides et la suppression ; ils n'ont pas été exécutés.
 - Commits de l'étape : module fc9a678, raccourci Terminal 18c33ec, navigation 76804c6, registre d041c1e, tests 520d36a, ajustement du formulaire dd67b99.
 - **État : périmètre BUSINESS de suivi d'activité intégré au code ; compilation, tests et validation sur téléphone restent différés à la validation finale.**
+
+### Étape 8 — DEVELOPER et fondation AGENT (29 novembre 2026)
+- Création d'un atelier DEVELOPER Android accessible depuis le Terminal : fichier texte/code vierge, import textuel via sélecteur Android, édition et export vers un emplacement choisi.
+- Import limité à 1 Mo et aux fichiers texte ; les fichiers binaires sont refusés. Pas d'exécution de code, de commande système ou d'installation automatique de plugin.
+- Architecture expliquée dans l'atelier : contrats de plugin (identité/version/entrées/permissions), adaptateurs approuvés et prochaine couche d'exécution contrôlée.
+- Registre de capacité DEVELOPER disponible pour l'atelier ; AGENT multi-étapes marqué en développement (exécution autonome non implémentée).
+- Commit atelier : 68cb892 ; routage Terminal : 4d3631d ; navigation : ea06d17 ; registre : 5f97855.
+- Aucun build/test/appareil exécuté. L'atelier de code est intégré au code, mais l'exécution d'agents et la création/activation de plugins exécutables restent à construire.
+- **Étape 8 partiellement intégrée : atelier DEVELOPER livré ; AGENT autonome et moteur de plugins exécutables restent à développer.**
