@@ -159,11 +159,11 @@ class BozerOrchestrator(
         }
         PhoneActionPlanner.parse(normalizedInput)?.let { return BozerIntent.AndroidAction(it) }
         extractSecretaryTask(normalizedInput)?.let { return it }
-        extractSecretaryEdit(text)?.let { return it }
-        extractSecretaryCompletion(text)?.let { return it }
+        extractSecretaryEdit(normalizedInput)?.let { return it }
+        extractSecretaryCompletion(normalizedInput)?.let { return it }
         extractTranslation(text)?.let { return it }
-        if (isSecretaryListRequest(text)) return BozerIntent.SecretaryListTasks
-        extractResearchQuery(text)?.let { return BozerIntent.PublicResearch(it) }
+        if (isSecretaryListRequest(normalizedInput)) return BozerIntent.SecretaryListTasks
+        extractResearchQuery(normalizedInput)?.let { return BozerIntent.PublicResearch(it) }
         return BozerIntent.Conversation(text)
     }
 
@@ -175,6 +175,9 @@ class BozerOrchestrator(
                 repository.translate(intent.sourceText, intent.targetLanguage)
             is BozerIntent.Clarification -> intent.message
             is BozerIntent.SecretaryAddTask -> {
+                if (intent.dueAtMillis != null && intent.dueAtMillis <= System.currentTimeMillis()) {
+                    "Cette échéance est déjà passée. Je n'ai rien ajouté ; indique une date future."
+                } else {
                 val id = repository.addSecretaryTask(intent.title)
                 if (id <= 0L) {
                     "Je n'ai pas pu enregistrer cette tâche. Le titre est vide ou le stockage a refusé l'écriture."
@@ -231,6 +234,7 @@ class BozerOrchestrator(
                             }
                         }
                     }
+                }
                 }
             }
             is BozerIntent.SecretaryCompleteTask -> {
