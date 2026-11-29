@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**66 % de l'implémentation du produit final.**
+**68 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -21,11 +21,13 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Les permissions d'alarmes exactes et de notifications sont vérifiées avant d'annoncer la programmation. Le classificateur comprend également les commandes explicites de type « rappelle-moi demain à 18 h de … » et « rappelle-moi de … demain à 18 h » ; les heures passées ou invalides ne sont pas programmées.
 - Aucun téléphone, émulateur, build ou test automatisé n'a été utilisé pendant cette modification.
 
-### DOCUMENTS — création PDF locale (29 novembre)
+### DOCUMENTS — PDF et Word en local (29 novembre)
 - Ajout d'un écran DOCUMENTS accessible directement depuis le Terminal.
 - Génération locale de PDF multi-pages avec retour à la ligne, sauts de page et pied de page.
-- L'utilisateur choisit l'emplacement de sauvegarde via le sélecteur Android ; aucun accès général aux fichiers n'est demandé.
-- La lecture/extraction PDF, DOCX, modèles et mise en page avancée restent à réaliser.
+- Import local de DOCX standard : extraction des paragraphes textuels du document principal, avec limite de taille ; le texte importé peut être corrigé avant export.
+- Export local de DOCX Open XML basique avec titre et paragraphes.
+- L'utilisateur choisit chaque fichier via le sélecteur Android ; aucun accès général aux fichiers n'est demandé.
+- L'extraction de texte PDF, les styles/tableaux/images DOCX, les modèles et la mise en page avancée restent à réaliser.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
@@ -81,7 +83,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | En développement — reconnaissance Android et TTS avec callbacks de plage | Interruption complète, états visibles, synchronisation effective sur moteurs TTS variés et options vocales |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Sept modules | SECRETARY dispose de tâches et rappels Android ; DOCUMENTS démarre avec la création PDF locale | Ajouter l'analyse vocale de dates relatives, la lecture PDF et DOCX, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER |
+| P5 — Sept modules | SECRETARY dispose de tâches et rappels Android ; DOCUMENTS importe/exporte du DOCX textuel et crée des PDF | Ajouter l'analyse vocale des dates, l'extraction PDF, la mise en forme DOCX avancée, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
