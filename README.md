@@ -46,10 +46,16 @@ The model's French answer quality, first-load time, response latency, RAM use, h
 | Phone actions | Confirmed app launch requests, exact AlarmManager alarms, reboot restoration, dialer/SMS handoff and privacy-conscious action journal | Broader natural-language understanding, scheduled-alarm management and richer result verification |
 | Research | Explicit search via public Bing RSS plus French Wikipedia fallback, bounded responses, provenance, links and dates when supplied | Verify external endpoint reliability, improve extraction/ranking and add official/institutional sources |
 | Terminal and settings | Lower Terminal via + or double-tap; full-screen settings; history, voice, privacy, memory, action journal and diagnostics | Polish adaptive animations, history browsing/search, reduce-effects option and final information architecture |
-| Modules | SECRETARY has a local task flow for adding, listing, renaming and completing tasks; the remaining specialized modules are not complete | Build BUSINESS, AGENT, RESEARCH, DOCUMENTS, extend SECRETARY with verified due-date reminders, then TRANSLATOR and DEVELOPER |
+| Modules | SECRETARY supports local task creation, listing, renaming, completion and OS-backed scheduled reminders with exact-alarm/notification gates and reboot restoration | Complete natural-language date parsing and the remaining modules BUSINESS, AGENT, RESEARCH, DOCUMENTS and DEVELOPER |
 | Visual identity | Pearl/silver Compose surfaces and orb foundation | Finish white liquid-glass treatment, adaptive animations and final information architecture |
 
 The seven modules are not advertised as complete while their tools and acceptance criteria remain unfinished.
+
+## SECRETARY reminders
+
+Tasks can be assigned a date and time from the SECRETARY screen. BOZER schedules the reminder through Android's exact alarm manager, stores the due time locally, restores pending alarms after reboot, and displays the task title in the reminder notification. Exact-alarm and notification permissions are checked before reporting success. Completing or deleting a task cancels its pending reminder.
+
+The current date/time picker is explicit; parsing spoken deadline phrases such as "rappelle-moi demain à 18 h" remains future work.
 
 ## Model preparation and packaging
 
