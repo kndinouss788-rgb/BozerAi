@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicLong
  * Speaker 6 is the M2 masculine preset. Sherpa-ONNX receives no network client,
  * URL or remote model location.
  */
-class BozerVoiceOutput(context: Context) {
+class BozerVoiceOutput(context: Context, licenseAlreadyAccepted: Boolean = false) {
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
@@ -32,6 +32,7 @@ class BozerVoiceOutput(context: Context) {
 
     @Volatile private var synthesizer: OfflineTts? = null
     @Volatile private var ready = false
+    @Volatile private var started = false
     @Volatile private var failed = false
     @Volatile private var closed = false
     @Volatile private var activeTrack: AudioTrack? = null
@@ -45,6 +46,20 @@ class BozerVoiceOutput(context: Context) {
     @Volatile var onStatusChanged: ((String) -> Unit)? = null
 
     init {
+        if (licenseAlreadyAccepted) {
+            acceptLicenseAndInitialize()
+        } else {
+            updateStatus("La voix BOZER attend l'acceptation de sa licence d'utilisation.")
+        }
+    }
+
+    fun acceptLicenseAndInitialize() {
+        if (closed || started) return
+        synchronized(stateLock) {
+            if (closed || started) return
+            started = true
+        }
+        updateStatus("Chargement du timbre neural masculin BOZER…")
         worker.execute {
             try {
                 val modelConfig = OfflineTtsModelConfig(
@@ -118,7 +133,7 @@ class BozerVoiceOutput(context: Context) {
         onDone: () -> Unit = {},
         onError: () -> Unit = {}
     ): Boolean {
-        if (closed) return false
+        if (closed || !started) return false
         val clean = text.trim().take(MAX_SPOKEN_CHARS)
         if (clean.isBlank()) return false
 
@@ -202,6 +217,7 @@ class BozerVoiceOutput(context: Context) {
             }
 
             val segments = sentenceRanges(request.text)
+            var totalFramesQueued = 0L
             for (segment in segments) {
                 if (!isCurrent(token)) break
                 mainHandler.post {
@@ -247,7 +263,8 @@ class BozerVoiceOutput(context: Context) {
                 }
 
                 if (!isCurrent(token)) break
-                waitUntilPlayed(audio, writtenFrames, token)
+                totalFramesQueued += writtenFrames
+                waitUntilPlayed(audio, totalFramesQueued, token)
             }
 
             if (isCurrent(token)) {
