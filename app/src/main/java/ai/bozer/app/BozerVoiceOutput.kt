@@ -5,23 +5,35 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Local Android speech output with character-range callbacks.
- * TTS is entirely device-side; BOZER does not upload text or record audio here.
+ * BOZER signature speech profile.
+ *
+ * Only installed French voices that do not require a network connection are
+ * eligible. A male-labelled voice is preferred when the TTS engine exposes
+ * that information; otherwise a restrained lower-pitch profile is applied.
+ * Android does not expose a standard voice-gender field, so an unlabelled
+ * voice is never presented as confirmed male.
  */
 class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val ids = AtomicLong(0L)
     private val engine = TextToSpeech(context.applicationContext, this)
 
+    @Volatile private var initialized = false
     @Volatile private var ready = false
     @Volatile private var closed = false
     @Volatile private var pending: PendingUtterance? = null
     @Volatile private var active: PendingUtterance? = null
     @Volatile private var activeId: String? = null
+
+    @Volatile var statusDescription: String = "Préparation de la voix locale BOZER…"
+        private set
+
+    @Volatile var onStatusChanged: ((String) -> Unit)? = null
 
     init {
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -62,28 +74,93 @@ class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
     }
 
     override fun onInit(status: Int) {
-        if (closed || status != TextToSpeech.SUCCESS) return
+        if (closed) return
+        initialized = true
 
-        val french = engine.setLanguage(Locale.forLanguageTag("fr-FR"))
-        ready = french != TextToSpeech.LANG_MISSING_DATA &&
-            french != TextToSpeech.LANG_NOT_SUPPORTED
-
-        if (!ready) {
-            val fallback = engine.setLanguage(Locale.FRENCH)
-            ready = fallback != TextToSpeech.LANG_MISSING_DATA &&
-                fallback != TextToSpeech.LANG_NOT_SUPPORTED
+        if (status != TextToSpeech.SUCCESS) {
+            ready = false
+            updateStatus("Le moteur vocal Android n'a pas pu démarrer.")
+            failPending()
+            return
         }
 
-        if (ready) {
-            val queued = pending
-            pending = null
-            if (queued != null) start(queued)
+        val candidates = try {
+            engine.voices.orEmpty()
+                .filter { voice ->
+                    voice.locale.language.equals("fr", ignoreCase = true) &&
+                        !voice.isNetworkConnectionRequired &&
+                        !voice.features.contains(FEATURE_NOT_INSTALLED)
+                }
+                .sortedWith(
+                    compareByDescending<Voice> { isLikelyMasculineVoice(it.name) }
+                        .thenByDescending { it.locale.country.equals("FR", ignoreCase = true) }
+                        .thenByDescending { it.quality }
+                        .thenBy { it.latency }
+                )
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        val selected = candidates.firstOrNull { voice ->
+            try {
+                engine.setVoice(voice) == TextToSpeech.SUCCESS
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        if (selected == null) {
+            ready = false
+            updateStatus(
+                "Aucune voix française hors ligne installée. BOZER n'utilisera pas de voix réseau."
+            )
+            failPending()
+            return
+        }
+
+        val maleVoiceLabel = isLikelyMasculineVoice(selected.name)
+        // Keep a labelled masculine voice close to its native timbre. When the
+        // engine does not publish a gender hint, use a subtle lower register.
+        engine.setPitch(if (maleVoiceLabel) 0.96f else 0.88f)
+        engine.setSpeechRate(0.96f)
+        ready = true
+
+        updateStatus(
+            if (maleVoiceLabel) {
+                "Voix masculine française locale sélectionnée · profil BOZER posé."
+            } else {
+                "Voix française locale sélectionnée · profil BOZER grave et posé. " +
+                    "Le moteur Android ne précise pas le genre de cette voix."
+            }
+        )
+
+        val queued = pending
+        pending = null
+        if (queued != null) start(queued)
+    }
+
+    private fun updateStatus(value: String) {
+        statusDescription = value
+        mainHandler.post { onStatusChanged?.invoke(value) }
+    }
+
+    private fun failPending() {
+        val queued = pending
+        pending = null
+        if (queued != null) mainHandler.post { queued.onError() }
+    }
+
+    private fun isLikelyMasculineVoice(name: String): Boolean {
+        val normalized = name.lowercase(Locale.ROOT).replace('_', '-')
+        return MASCULINE_NAME_HINTS.any { hint ->
+            Regex("(^|[^a-z])" + Regex.escape(hint) + "([^a-z]|$)")
+                .containsMatchIn(normalized)
         }
     }
 
     /**
-     * Returns true if the utterance was queued or accepted by Android.
-     * onRange receives character offsets for precise visual synchronization.
+     * Returns true only when a local French voice is ready or the request was
+     * safely queued while Android initializes its local TTS engine.
      */
     fun speak(
         text: String,
@@ -95,34 +172,49 @@ class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
         if (closed) return false
         val clean = text.trim().take(MAX_SPOKEN_CHARS)
         if (clean.isBlank()) return false
+
         val request = PendingUtterance(
-            id = "bozer_reply_${ids.incrementAndGet()}",
+            id = "bozer_reply_" + ids.incrementAndGet(),
             text = clean,
             onStart = onStart,
             onRange = onRange,
             onDone = onDone,
             onError = onError
         )
-        if (!ready) {
+
+        if (!initialized) {
+            val replaced = pending
             pending = request
+            if (replaced != null) mainHandler.post { replaced.onDone() }
             return true
+        }
+
+        if (!ready) {
+            mainHandler.post { request.onError() }
+            return false
         }
         return start(request)
     }
 
     private fun start(request: PendingUtterance): Boolean {
         if (closed || !ready) {
-            pending = request
-            return !closed
+            mainHandler.post { request.onError() }
+            return false
         }
+
         active = request
         activeId = request.id
-        val accepted = engine.speak(
-            request.text,
-            TextToSpeech.QUEUE_FLUSH,
-            null,
-            request.id
-        ) == TextToSpeech.SUCCESS
+        val accepted = try {
+            engine.speak(
+                request.text,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                request.id
+            ) == TextToSpeech.SUCCESS
+        } catch (_: Exception) {
+            false
+        }
+
         if (!accepted) {
             clearActive(request.id)
             mainHandler.post { request.onError() }
@@ -145,11 +237,13 @@ class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
     fun isSpeaking(): Boolean = ready && !closed && engine.isSpeaking
 
     fun stop() {
+        val queued = pending
         pending = null
         val previous = active
         active = null
         activeId = null
         if (ready && !closed) engine.stop()
+        if (queued != null) mainHandler.post { queued.onDone() }
         if (previous != null) mainHandler.post { previous.onDone() }
     }
 
@@ -157,11 +251,13 @@ class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
         if (closed) return
         closed = true
         ready = false
+        initialized = true
         pending = null
         active = null
         activeId = null
         engine.stop()
         engine.shutdown()
+        updateStatus("Voix BOZER arrêtée.")
     }
 
     private data class PendingUtterance(
@@ -175,5 +271,9 @@ class BozerVoiceOutput(context: Context) : TextToSpeech.OnInitListener {
 
     companion object {
         private const val MAX_SPOKEN_CHARS = 1800
+        private const val FEATURE_NOT_INSTALLED = "notInstalled"
+        private val MASCULINE_NAME_HINTS = listOf(
+            "male", "masculin", "homme", "tom", "gilles", "miro"
+        )
     }
 }
