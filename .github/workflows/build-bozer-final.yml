@@ -4,6 +4,9 @@ name: BOZER final Android package — manual only
 # Do not dispatch this workflow until BOZER's final implementation is ready.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - bozer-final-construction
 
 permissions:
   contents: read
