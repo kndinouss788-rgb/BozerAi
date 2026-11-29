@@ -34,9 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 /**
  * Local multi-page PDF writer. Files are created only after the user picks
@@ -173,6 +178,126 @@ object BozerPdfExporter {
     }
 }
 
+/**
+ * Minimal standards-compliant DOCX package built from Open XML parts.
+ * It supports plain paragraphs and line breaks without a cloud converter.
+ */
+object BozerDocxExporter {
+    private const val MAX_DOCUMENT_CHARS = 40_000
+
+    fun write(context: Context, uri: Uri, title: String, body: String) {
+        val cleanTitle = title.trim().take(120)
+        val cleanBody = body.trim().take(MAX_DOCUMENT_CHARS)
+        require(cleanTitle.isNotBlank()) { "Indique un titre." }
+        require(cleanBody.isNotBlank()) { "Le document est vide." }
+
+        val titleParagraph = """<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t xml:space="preserve">${escapeXml(cleanTitle)}</w:t></w:r></w:p>"""
+        val paragraphs = cleanBody.split(Regex("\\r?\\n")).joinToString("") { line ->
+            """<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>"""
+        }
+        val documentXml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    $titleParagraph
+    $paragraphs
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>"""
+        val contentTypes = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>"""
+        val rootRelationships = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>"""
+
+        val output = context.contentResolver.openOutputStream(uri)
+            ?: throw IllegalStateException("Android n'a pas ouvert le fichier choisi.")
+        output.use { stream ->
+            ZipOutputStream(stream).use { zip ->
+                zip.putNextEntry(ZipEntry("[Content_Types].xml"))
+                zip.write(contentTypes.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("_rels/.rels"))
+                zip.write(rootRelationships.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("word/document.xml"))
+                zip.write(documentXml.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
+    }
+
+    private fun escapeXml(value: String): String = value
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;")
+}
+
+/** Reads plain text from the main Word document part, without uploading it. */
+object BozerDocxImporter {
+    private const val MAX_XML_BYTES = 2 * 1024 * 1024
+    private const val MAX_TEXT_CHARS = 40_000
+
+    fun read(context: Context, uri: Uri): String {
+        val source = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Android n'a pas ouvert le document choisi.")
+        source.use { input ->
+            ZipInputStream(input).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    if (entry.name == "word/document.xml") {
+                        val output = ByteArrayOutputStream()
+                        val buffer = ByteArray(4096)
+                        var total = 0
+                        while (true) {
+                            val count = zip.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= MAX_XML_BYTES) { "Le document Word est trop volumineux." }
+                            output.write(buffer, 0, count)
+                        }
+                        val parser = android.util.Xml.newPullParser()
+                        parser.setInput(ByteArrayInputStream(output.toByteArray()), "UTF-8")
+                        val text = StringBuilder()
+                        var insideText = false
+                        var event = parser.eventType
+                        while (event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                            when (event) {
+                                org.xmlpull.v1.XmlPullParser.START_TAG -> when (parser.name) {
+                                    "t" -> insideText = true
+                                    "tab" -> text.append('\\t')
+                                    "br" -> text.append('\\n')
+                                }
+                                org.xmlpull.v1.XmlPullParser.TEXT -> if (insideText) {
+                                    text.append(parser.text)
+                                }
+                                org.xmlpull.v1.XmlPullParser.END_TAG -> when (parser.name) {
+                                    "t" -> insideText = false
+                                    "p" -> text.append('\\n')
+                                }
+                            }
+                            require(text.length <= MAX_TEXT_CHARS) { "Le texte Word dépasse la limite autorisée." }
+                            event = parser.next()
+                        }
+                        return text.toString().trim()
+                    }
+                    zip.closeEntry()
+                }
+            }
+        }
+        throw IllegalArgumentException("Ce fichier ne contient pas de document Word standard.")
+    }
+}
+
 @Composable
 internal fun BozerDocumentsScreen(onClose: () -> Unit) {
     val context = LocalContext.current
@@ -180,7 +305,41 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
     var body by remember { mutableStateOf("") }
     var pendingTitle by remember { mutableStateOf("") }
     var pendingBody by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Le document sera créé localement en PDF.") }
+    var status by remember { mutableStateOf("Importe un fichier Word ou rédige un document à exporter.") }
+
+    val openDocx = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            runCatching { BozerDocxImporter.read(context, uri) }
+                .onSuccess { imported ->
+                    body = imported
+                    status = "Texte Word importé. Tu peux le corriger avant export."
+                }
+                .onFailure { error ->
+                    status = "Le document Word n'a pas pu être lu : " + (error.message ?: "erreur inconnue")
+                }
+        }
+    }
+
+    val createDocx = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+    ) { uri: Uri? ->
+        if (uri == null) {
+            status = "Export Word annulé. Aucun fichier n'a été créé."
+        } else {
+            runCatching { BozerDocxExporter.write(context, uri, pendingTitle, pendingBody) }
+                .onSuccess {
+                    status = "Fichier Word créé à l'emplacement que tu as choisi."
+                    android.widget.Toast.makeText(context, "Document Word enregistré.", android.widget.Toast.LENGTH_LONG).show()
+                }
+                .onFailure { error ->
+                    status = "Le fichier Word n'a pas pu être créé : " + (error.message ?: "erreur inconnue")
+                }
+        }
+    }
 
     val createPdf = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/pdf")
@@ -226,11 +385,26 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "Rédige ton contenu puis exporte-le en PDF. La génération se fait sur le téléphone.",
+                "Importe un fichier Word, modifie son contenu puis exporte-le en PDF ou DOCX. Tout est traité sur le téléphone.",
                 color = Color(0xFF7B898F),
                 fontSize = 12.sp,
                 lineHeight = 17.sp
             )
+            Button(
+                onClick = {
+                    openDocx.launch(
+                        arrayOf("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE8EEF0),
+                    contentColor = Color(0xFF202A2F)
+                )
+            ) {
+                Text("Importer un fichier Word")
+            }
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it.take(120) },
@@ -271,8 +445,26 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 fontSize = 11.sp,
                 lineHeight = 16.sp
             )
+            Button(
+                onClick = {
+                    pendingTitle = title.trim()
+                    pendingBody = body.trim()
+                    val filename = title.trim()
+                        .replace(Regex("[^\\\\p{L}\\\\p{N}-]+"), "_")
+                        .trim('_')
+                        .take(50)
+                        .ifBlank { "Document" } + ".docx"
+                    createDocx.launch(filename)
+                },
+                enabled = title.isNotBlank() && body.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF71858D))
+            ) {
+                Text("Exporter en Word (.docx)", color = Color.White)
+            }
             Text(
-                "L'accès aux fichiers est limité à l'emplacement que tu sélectionnes. La lecture de PDF et la prise en charge DOCX seront ajoutées séparément.",
+                "La lecture de PDF et la mise en page Word avancée restent à ajouter. L'accès aux fichiers est limité aux documents choisis.",
                 color = Color(0xFF7B898F),
                 fontSize = 10.sp,
                 lineHeight = 15.sp
