@@ -116,6 +116,7 @@ internal fun BozerChatExperience(
     var plusMenuOpen by remember { mutableStateOf(false) }
     val preferences = remember { activity.getPreferences(Context.MODE_PRIVATE) }
     var voiceEnabled by remember { mutableStateOf(preferences.getBoolean("voice_enabled", true)) }
+    var voiceStatus by remember { mutableStateOf(voiceOutput.statusDescription) }
     var speakingMessageCreatedAt by remember { mutableStateOf<Long?>(null) }
     var speechStart by remember { mutableIntStateOf(0) }
     var speechLength by remember { mutableIntStateOf(0) }
@@ -135,6 +136,11 @@ internal fun BozerChatExperience(
         BozerOrchestrator(repository, reminderContext = activity.applicationContext)
     }
     var activeTaskPlan by remember { mutableStateOf<BozerTaskPlan?>(null) }
+
+    DisposableEffect(voiceOutput) {
+        voiceOutput.onStatusChanged = { status -> voiceStatus = status }
+        onDispose { voiceOutput.onStatusChanged = null }
+    }
 
     LaunchedEffect(brainMode) {
         repository.brainMode = brainMode
@@ -616,6 +622,11 @@ internal fun BozerChatExperience(
                     if (!enabled) voiceOutput.stop()
                 },
                 ttsAvailable = voiceOutput.isReady(),
+                voiceStatus = voiceStatus,
+                offlineSpeechStatus = activity.offlineSpeechStatus(),
+                onPreviewVoice = {
+                    voiceOutput.speak("Bonjour. Je suis BOZER. Je suis prêt à t'aider, même sans connexion Internet.")
+                },
                 microphoneGranted = activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED,
                 exactAlarmsAllowed = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
