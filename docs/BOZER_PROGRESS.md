@@ -214,3 +214,12 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - **Limites restantes et assumées :** l'agent ne transforme pas encore toute demande libre en programme d'action arbitraire. Il prend en charge les missions fichier et installation de plugin déclaratif ci-dessus. Il ne lance pas de scripts, ne construit pas encore automatiquement des APK et ne travaille pas en arrière-plan invisible toute la nuit. Les missions restent locales et reprenables depuis l'application.
 - **Validation :** code et navigation intégrés à la branche ; aucun build, test automatisé ni essai sur téléphone n'a été lancé. La compilation et la validation réelle restent à la phase finale du projet.
 
+
+
+### Étape 10 — MODE RÉALITÉ : agent d'exécution de missions (29 novembre 2026)
+- Nouveau cap produit : BOZER Mode Réalité transforme un objectif en mission structurée, avec plan, outils déclarés, résultats vérifiables et reprise.
+- La spécification d'architecture et les critères d'acceptation sont ajoutés dans `docs/REALITY_MODE_ENGINE.md`.
+- Priorité d'accès : la capacité de mission multi-outils de base est prévue gratuite dans BOZER, plutôt que réservée à un abonnement. Les limites seront liées à la sécurité, aux capacités locales disponibles et aux quotas équitables, pas à un verrou payant sur la fonction fondamentale.
+- L'agent doit pouvoir décomposer l'objectif, ordonner les tâches, appeler uniquement les outils enregistrés, conserver l'état, récupérer d'un échec et produire un rapport de preuves. Toute action externe, publication, dépense, communication, suppression ou modification risquée doit rester soumise à confirmation explicite.
+- Cette étape est **spécifiée, pas encore intégrée au moteur d'exécution**. Le travail de code doit connecter le moteur de missions existant (Étape 8) à l'orchestrateur, aux outils et à l'interface AGENT.
+- Aucun build ni test n'a été lancé.
