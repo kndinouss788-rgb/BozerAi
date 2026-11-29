@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.sp
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
-private val DevInk = Color(0xFF202A2F)
-private val DevMuted = Color(0xFF7B898F)
-private val DevLine = Color(0xFFDCE4E7)
-private val DevPearl = Color(0xFFF6F8F9)
+private val DevInk = Color(0xFF1C3035)
+private val DevMuted = Color(0xFF71858A)
+private val DevLine = Color(0xFFD8E5E0)
+private val DevPearl = Color.Transparent
 
 internal data class BozerDevDraft(val name: String, val content: String)
 
@@ -114,7 +114,7 @@ internal fun BozerDeveloperScreen(onClose: () -> Unit) {
             ) {
                 Text("Mission de développement", color = DevInk, fontWeight = FontWeight.SemiBold)
                 Text("Cet atelier édite les fichiers de projet. L'espace AGENT prépare des missions multi-étapes, crée des fichiers dans l'espace privé BOZER et installe des plugins déclaratifs après confirmation.", color = DevMuted, fontSize = 12.sp)
-                Button(onClick = { aboutOpen = true }, colors = ButtonDefaults.buttonColors(containerColor = DevInk)) {
+                Button(onClick = { aboutOpen = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF285854))) {
                     Text("Comment construire un plugin ?", color = Color.White)
                 }
             }
