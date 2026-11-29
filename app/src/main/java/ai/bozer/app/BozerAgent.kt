@@ -222,6 +222,20 @@ internal class BozerPluginManager(private val pluginDirectory: File) {
         return plugin
     }
 
+    private fun writeAtomically(target: File, bytes: ByteArray) {
+        val parent = target.parentFile ?: throw IllegalArgumentException("Dossier de plugin invalide.")
+        val temporary = File(parent, "." + target.name + ".installing")
+        try {
+            temporary.outputStream().use { stream -> stream.write(bytes); stream.flush() }
+            if (!temporary.renameTo(target)) {
+                if (target.exists() && target.readBytes().contentEquals(bytes)) return
+                throw IllegalStateException("Impossible de finaliser l'installation du plugin.")
+            }
+        } finally {
+            if (temporary.exists()) temporary.delete()
+        }
+    }
+
     private fun parseManifest(text: String): BozerPlugin {
         require(text.toByteArray(Charsets.UTF_8).size <= MAX_MANIFEST_BYTES) { "Manifeste limité à 32 Ko." }
         val json = JSONObject(text)
@@ -420,7 +434,8 @@ internal class BozerAgentEngine(
             require(content.toByteArray(Charsets.UTF_8).size <= MAX_WORKSPACE_FILE_BYTES)
             require(!content.contains('\u0000'))
             val target = workspaceFile(path)
-            require(!target.exists() || target.readText(Charsets.UTF_8) == content) {
+            require(!target.exists() || (target.isFile && target.length() <= MAX_WORKSPACE_FILE_BYTES &&
+                target.readText(Charsets.UTF_8) == content)) {
                 "Le fichier existe déjà avec un contenu différent. BOZER ne l'écrasera pas."
             }
             "Chemin privé validé ; taille=" + content.toByteArray(Charsets.UTF_8).size + " octets."
@@ -480,7 +495,8 @@ internal class BozerAgentEngine(
         require(!content.contains('\u0000')) { "Le contenu binaire n'est pas autorisé." }
         val target = workspaceFile(relativePath)
         if (target.exists()) {
-            check(target.isFile && target.readBytes().contentEquals(bytes)) {
+            check(target.isFile && target.length() <= MAX_WORKSPACE_FILE_BYTES &&
+                target.readBytes().contentEquals(bytes)) {
                 "Le fichier existe déjà avec un contenu différent. Aucun écrasement n'a eu lieu."
             }
             return
