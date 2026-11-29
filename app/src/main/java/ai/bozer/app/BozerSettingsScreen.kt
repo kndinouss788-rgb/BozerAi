@@ -55,6 +55,7 @@ internal fun BozerSettingsScreen(
     voiceStatus: String,
     offlineSpeechStatus: String,
     onPreviewVoice: () -> Unit,
+    onManageVoice: () -> Unit,
     microphoneGranted: Boolean,
     exactAlarmsAllowed: Boolean,
     notificationsAllowed: Boolean,
@@ -185,6 +186,9 @@ internal fun BozerSettingsScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = SettingsInk)
                     ) {
                         Text("Écouter la voix BOZER", color = Color.White)
+                    }
+                    TextButton(onClick = onManageVoice) {
+                        Text("Gérer les voix hors ligne dans Android", color = SettingsAccent)
                     }
                     Divider(color = SettingsLine)
                     StatusLine("Dictée française", offlineSpeechStatus)
