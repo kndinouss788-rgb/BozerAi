@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**68 % de l'implémentation du produit final.**
+**69 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -28,6 +28,13 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Export local de DOCX Open XML basique avec titre et paragraphes.
 - L'utilisateur choisit chaque fichier via le sélecteur Android ; aucun accès général aux fichiers n'est demandé.
 - L'extraction de texte PDF, les styles/tableaux/images DOCX, les modèles et la mise en page avancée restent à réaliser.
+
+### Étape 1 — continuité du cœur conversationnel (29 novembre)
+- Le prompt de conversation local est désormais borné : sélection des messages récents en remontant depuis le plus récent, budget total de 4 200 caractères et limite de 700 caractères par message.
+- Les messages sont conservés en priorité dans l'ordre chronologique, en évitant de dépasser le budget récent défini pour le petit modèle 2K.
+- Le résumé extractif des échanges antérieurs est raccourci afin de laisser davantage de place au dialogue récent.
+- Ce changement limite le risque d'écraser le contexte du modèle compact ; il ne garantit pas une performance ni une qualité mesurée.
+- Étape 1 encore en cours : continuité, erreurs et cas de conversations longues restent à consolider.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
@@ -87,16 +94,20 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
-## Prochaine séquence de construction
+## Plan directeur — 10 grandes étapes, ordre de construction
 
-1. Consolider le cœur conversationnel local et la continuité multi-tours.
-2. Ajouter la compréhension naturelle des dates et heures dans SECRETARY.
-3. Finaliser les états et interruptions vocales.
-4. Terminer la sécurité et le journal des actions Android.
-5. Renforcer la recherche multi-sources et le RAG mémoire.
-6. Compléter DOCUMENTS avec lecture PDF et DOCX, puis construire BUSINESS, AGENT, RESEARCH et DEVELOPER.
-7. Terminer la finition visuelle et l'écran de diagnostic.
-8. Préparer le lancement seulement quand le produit intégré est prêt.
+1. **Cœur conversationnel local** — limiter proprement le contexte 2K, continuité multi-tours, stabilité des réponses, erreurs et conversation longue. <text color="success" weight="semibold">En cours</text>
+2. **Compréhension et planification** — langage naturel plus robuste, intentions, clarification et planification des actions, sans annoncer de fonctions inexistantes.
+3. **Voix** — états micro, transcription, TTS, interruption, synchronisation et réglages.
+4. **Actions Android** — exécution vérifiée, confirmations, permissions, gestion des alarmes, résultats et journal.
+5. **Recherche et mémoire** — sources fiables, robustesse réseau, citations/liens, recherche mémoire et suppression/export.
+6. **DOCUMENTS** — extraction PDF, amélioration DOCX, modèles et formats.
+7. **BUSINESS** — outils utiles du module, workflows, résultats vérifiables.
+8. **AGENT et DEVELOPER** — missions multi-étapes, fichiers/code, confirmations et reprise.
+9. **Interface finale** — design perle/liquid glass, navigation, animations, accessibilité, diagnostics.
+10. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
+
+Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque ses changements sont intégrés et les critères d'acceptation vérifiables sont documentés. Les compilations et tests de validation finale seront réservés à la phase de pré-lancement, sauf besoin technique précis.
 
 ## Limites connues
 
