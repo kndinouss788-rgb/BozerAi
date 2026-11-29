@@ -5,16 +5,19 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**50 % de l'implémentation du produit final.**
+**60 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
 ## Travail intégré dans cette branche
 
-### SECRETARY — capture de tâches en langage naturel (29 novembre)
-- Étendu le classificateur de tâches pour accepter, en plus des formulations existantes, « rappelle-moi de … », « n'oublie pas de … », « ne pas oublier de … » et « je dois … ».
-- Ces formulations enregistrent une tâche dans la liste SECRETARY locale existante; elles ne créent pas un réveil ni une notification à heure donnée.
-- Modification du code effectuée directement sur `bozer-final-construction`. Aucun téléphone, émulateur ou build n'a été utilisé.
+### SECRETARY — cycle de tâches en langage naturel (29 novembre)
+- Capture naturelle des tâches avec « ajoute à ma liste », « rappelle-moi de … », « n'oublie pas de … », « ne pas oublier de … » et « je dois … ».
+- La commande de fin de tâche est maintenant reliée au stockage SQLite; BOZER confirme la fin uniquement après relecture de l'état enregistré.
+- Ajout du renommage avec « renomme la tâche [ancien titre] en [nouveau titre] », avec résolution de correspondance et relecture après écriture.
+- Si plusieurs tâches correspondent, BOZER affiche les candidates et demande une précision au lieu de modifier une tâche au hasard.
+- Ces commandes gèrent une liste locale; elles ne créent pas de réveil ni de notification à heure donnée.
+- Aucun téléphone, émulateur, build ou test automatisé n'a été utilisé pendant cette modification.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
@@ -70,19 +73,20 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | En développement — reconnaissance Android et TTS avec callbacks de plage | Interruption complète, états visibles, synchronisation effective sur moteurs TTS variés et options vocales |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Sept modules | Pas encore réalisés comme modules complets | Construire un module à la fois avec outils réels et scénarios d'acceptation |
+| P5 — Sept modules | SECRETARY dispose d'un premier cycle local de tâches : ajout, liste, renommage et fin | Ajouter ensuite les échéances/rappels Android vérifiables, puis construire BUSINESS, AGENT, RESEARCH, DOCUMENTS, TRANSLATOR et DEVELOPER |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
 ## Prochaine séquence de construction
 
 1. Consolider le cœur conversationnel local et la continuité multi-tours.
-2. Finaliser les états et interruptions vocales.
-3. Terminer la sécurité et le journal des actions Android.
-4. Renforcer la recherche multi-sources et le RAG mémoire.
-5. Construire ensuite les modules spécialisés un par un : BUSINESS, AGENT, RESEARCH, DOCUMENTS, SECRETARY, TRANSLATOR, DEVELOPER.
-6. Terminer la finition visuelle et l'écran de diagnostic.
-7. Préparer le lancement seulement quand le produit intégré est prêt.
+2. Étendre SECRETARY vers les échéances et rappels Android vérifiables, sans confondre une tâche et une alarme.
+3. Finaliser les états et interruptions vocales.
+4. Terminer la sécurité et le journal des actions Android.
+5. Renforcer la recherche multi-sources et le RAG mémoire.
+6. Construire les modules spécialisés restants : BUSINESS, AGENT, RESEARCH, DOCUMENTS, TRANSLATOR et DEVELOPER.
+7. Terminer la finition visuelle et l'écran de diagnostic.
+8. Préparer le lancement seulement quand le produit intégré est prêt.
 
 ## Limites connues
 
