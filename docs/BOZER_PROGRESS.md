@@ -30,14 +30,14 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - L'extraction de texte PDF, les styles/tableaux/images DOCX, les modèles et la mise en page avancée restent à réaliser.
 
 ### Étape 1 — continuité et fiabilité du cœur conversationnel (29 novembre)
-- Le prompt local est borné : les huit derniers messages valides (rôles user/assistant), budget de 3 200 caractères et limite de 600 caractères par message.
-- Le contexte ancien conserve le premier objectif utilisateur, puis les deux extraits anciens les plus récents, avec trois extraits maximum de 120 caractères chacun.
+- Le prompt local est borné : les huit derniers messages valides (rôles user/assistant), budget de 2 200 caractères et limite de 500 caractères par message.
+- Le contexte ancien conserve le premier objectif utilisateur, puis les deux extraits anciens les plus récents, avec trois extraits maximum de 100 caractères chacun.
 - Les rôles non conversationnels sont filtrés avant de calculer le résumé ; les marqueurs ChatML injectés dans les messages, souvenirs et sources sont neutralisés.
-- EYE_SEARCH transmet au modèle au maximum trois résultats, avec limites par titre (120), URL (160), extrait (180), source (80) et date (40) ; les liens visibles sont également bornés.
+- EYE_SEARCH transmet au modèle au maximum deux résultats, avec limites par titre (100), URL (120), extrait (140), source (80) et date (40) ; les souvenirs sont limités à quatre faits de 160 caractères maximum et les liens visibles sont également bornés.
 - Une sortie vide du moteur ne devient plus une réponse assistant vide : BOZER renvoie un message de récupération explicite.
 - Les souvenirs restent sélectionnés par pertinence ; le contexte récent est prioritaire.
-- Tests de régression ajoutés pour le résumé roulant, le filtrage des rôles internes, l'injection ChatML et les sorties vides. Ils n'ont pas été exécutés.
-- Commits clés : c3749b4, abbc868, e7ddc49, f1229c2, a9a93fc, a1860bc et a654fb3.
+- Tests de régression ajoutés pour le résumé roulant, le filtrage des rôles internes, l'injection ChatML, les sorties vides, le budget du prompt et la conservation de la dernière demande. Ils n'ont pas été exécutés.
+- Commits clés : c3749b4, abbc868, e7ddc49, f1229c2, a9a93fc, a1860bc, a654fb3, c6fb775, b10e70d et 7fbc181.
 - **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
 
 ### Étape 2 — compréhension et planification des demandes (29 novembre)
