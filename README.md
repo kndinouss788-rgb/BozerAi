@@ -17,11 +17,15 @@ BOZER AI is a native Android personal assistant being built around one conversat
 
 ## Android foundation
 
+Before producing an APK, run `bash scripts/prepare_bundled_model.sh app/src/main/assets`. This downloads and verifies the pinned Qwen language model, downloads the pinned Supertonic 3 int8 neural voice assets, and places both model license notices under the voice assets. The voice payload is approximately 145 MB before APK packaging; the much larger language model is prepared by the same script.
+
+
 - Kotlin + Jetpack Compose, Android app ID `ai.bozer.app`.
 - llama.cpp native inference through JNI, with the NDK/CMake toolchain pinned in Gradle.
 - SQLite chat history, explicit memories, correction/deletion and a user-triggered JSON export to the clipboard.
 - Local-first brain router (Automatique / Hors ligne) and optional HTTPS gateway mode (En ligne).
-- Android TextToSpeech output constrained to installed French voices that do not require a network connection; a BOZER signature profile sets a measured pace and lower register, with character-range callbacks for synchronized text highlighting.
+- Local neural French voice output powered by Supertonic 3 through Sherpa-ONNX; BOZER uses the masculine M2 preset, streams generated PCM to Android AudioTrack, and synchronizes the visible text highlight by sentence. No TTS request or generated audio is sent to a cloud provider.
+- The Supertonic voice pack is fetched at a pinned model revision by `scripts/prepare_bundled_model.sh` and included in APK assets; the script also packages the OpenRAIL-M model license and the Sherpa-ONNX Apache-2.0 notice. A one-time in-app acceptance gate presents the model's use restrictions before synthesis is enabled.
 - Voice dictation uses Android's on-device SpeechRecognizer on Android 12+ when an on-device engine is installed; it does not silently fall back to a network recognizer. Older Android versions or devices without an offline French pack report that offline dictation is unavailable.
 - Confirmed Android actions: app launch requests, direct exact AlarmManager scheduling (with permission gates and reboot restoration), dialer handoff, and SMS draft handoff without auto-send.
 - SQLite action journal with timestamps and truthful states; phone numbers and SMS bodies are deliberately omitted from journal entries.
