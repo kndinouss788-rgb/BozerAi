@@ -191,9 +191,9 @@ class BozerOrchestrator(
                                 saved == null ->
                                     "La tâche a été enregistrée, mais je n'ai pas pu la relire."
                                 intent.dueAtMillis == null ->
-                                    "C'est noté. J'ai ajouté « \${saved.title} » à ta liste SECRETARY."
+                                    "C'est noté. J'ai ajouté « ${saved.title} » à ta liste SECRETARY."
                                 reminderContext == null ->
-                                    "J'ai ajouté « \${saved.title} » à SECRETARY, mais le rappel Android n'a pas été programmé car le service de rappel n'est pas disponible."
+                                    "J'ai ajouté « ${saved.title} » à SECRETARY, mais le rappel Android n'a pas été programmé car le service de rappel n'est pas disponible."
                                 else -> {
                                     val outcome = BozerAlarmScheduler.scheduleSecretaryReminder(
                                         reminderContext, saved, intent.dueAtMillis
@@ -217,7 +217,7 @@ class BozerOrchestrator(
                                                         createdAt = System.currentTimeMillis()
                                                     )
                                                 )
-                                                "C'est noté. J'ai ajouté « \${saved.title} » et programmé son rappel pour le $whenText."
+                                                "C'est noté. J'ai ajouté « ${saved.title} » et programmé son rappel pour le $whenText."
                                             } else {
                                                 BozerAlarmScheduler.cancelSecretaryReminder(reminderContext, saved.id)
                                                 "La tâche est ajoutée, mais je n'ai pas pu enregistrer son échéance. Le rappel a été annulé."
@@ -240,7 +240,7 @@ class BozerOrchestrator(
                                             "La tâche est ajoutée, mais Android doit autoriser les notifications BOZER avant le rappel."
                                         }
                                         AlarmScheduleState.FAILED ->
-                                            "La tâche est ajoutée, mais le rappel n'a pas été programmé : \${outcome.message}"
+                                            "La tâche est ajoutée, mais le rappel n'a pas été programmé : ${outcome.message}"
                                     }
                                 }
                             }
