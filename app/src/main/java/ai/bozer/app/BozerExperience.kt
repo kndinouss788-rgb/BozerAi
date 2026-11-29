@@ -524,11 +524,11 @@ internal fun BozerChatExperience(
                     if (id > 0L) secretaryTasks = repository.secretaryTasks()
                 },
                 onToggle = { task, completed ->
-                    if (completed) {
+                    val updated = repository.setSecretaryTaskCompleted(task.id, completed)
+                    if (updated && completed) {
                         BozerAlarmScheduler.cancelSecretaryReminder(activity, task.id)
                         repository.updateSecretaryTaskDueAt(task.id, null)
                     }
-                    repository.setSecretaryTaskCompleted(task.id, completed)
                     secretaryTasks = repository.secretaryTasks()
                 },
                 onDelete = { task ->
