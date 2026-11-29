@@ -73,10 +73,56 @@ jobs:
           sha256sum "$APK"
           ls -lh "$APK"
 
-      - name: Upload BOZER APK
+      - name: Prepare BOZER APK transfer parts
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          OUT="/tmp/bozer-apk-parts"
+          mkdir -p "$OUT"
+          split --bytes=350M --numeric-suffixes=0 --suffix-length=2 "$APK" "$OUT/part-"
+          PART_COUNT="$(find "$OUT" -maxdepth 1 -type f -name 'part-*' | wc -l)"
+          test "$PART_COUNT" -eq 4
+          sha256sum "$APK" | awk '{print $1}' > "$OUT/SHA256.txt"
+          stat -c '%s' "$APK" > "$OUT/SIZE.txt"
+          ls -lh "$OUT"
+
+      - name: Upload BOZER APK part 00
         uses: actions/upload-artifact@v4
         with:
-          name: bozer-final-apk-with-embedded-brain
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: bozer-apk-part-00
+          path: /tmp/bozer-apk-parts/part-00
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload BOZER APK part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-apk-part-01
+          path: /tmp/bozer-apk-parts/part-01
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload BOZER APK part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-apk-part-02
+          path: /tmp/bozer-apk-parts/part-02
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload BOZER APK part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-apk-part-03
+          path: /tmp/bozer-apk-parts/part-03
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload BOZER APK integrity manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-apk-manifest
+          path: |
+            /tmp/bozer-apk-parts/SHA256.txt
+            /tmp/bozer-apk-parts/SIZE.txt
           if-no-files-found: error
           retention-days: 14
