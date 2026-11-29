@@ -297,6 +297,16 @@ class ChatDatabase(
         ) > 0
     }
 
+    fun updateSecretaryTaskDueAt(id: Long, dueAtMillis: Long?): Boolean {
+        if (id <= 0L) return false
+        val values = ContentValues().apply {
+            if (dueAtMillis == null) putNull("due_at") else put("due_at", dueAtMillis)
+        }
+        return writableDatabase.update(
+            "secretary_tasks", values, "id = ?", arrayOf(id.toString())
+        ) > 0
+    }
+
     fun setSecretaryTaskCompleted(id: Long, completed: Boolean): Boolean {
         val values = ContentValues().apply { put("is_completed", if (completed) 1 else 0) }
         return writableDatabase.update(
