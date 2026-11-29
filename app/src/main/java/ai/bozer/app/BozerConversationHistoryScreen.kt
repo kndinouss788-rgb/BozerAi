@@ -39,9 +39,9 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-private val HistoryInk = Color(0xFF202A2F)
-private val HistoryMuted = Color(0xFF7B898F)
-private val HistoryLine = Color(0xFFDCE4E7)
+private val HistoryInk = Color(0xFF1C3035)
+private val HistoryMuted = Color(0xFF71858A)
+private val HistoryLine = Color(0xFFD8E5E0)
 
 @Composable
 internal fun BozerConversationHistoryScreen(
@@ -55,7 +55,7 @@ internal fun BozerConversationHistoryScreen(
     var query by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<ConversationRecord?>(null) }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF6F8F9)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 15.dp),
@@ -69,6 +69,8 @@ internal fun BozerConversationHistoryScreen(
                     color = HistoryMuted,
                     fontSize = 30.sp
                 )
+                Spacer(Modifier.width(8.dp))
+                BozerLivingOrb(size = 25.dp, active = false)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Historique", color = HistoryInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
