@@ -117,6 +117,13 @@ internal fun BozerChatExperience(
     val preferences = remember { activity.getPreferences(Context.MODE_PRIVATE) }
     var voiceEnabled by remember { mutableStateOf(preferences.getBoolean("voice_enabled", true)) }
     var voiceStatus by remember { mutableStateOf(voiceOutput.statusDescription) }
+    var voiceLicenseAccepted by remember {
+        mutableStateOf(preferences.getBoolean("bozer_voice_license_accepted", false))
+    }
+    var voiceLicenseDialogOpen by remember { mutableStateOf(false) }
+    var voiceLicenseFullOpen by remember { mutableStateOf(false) }
+    var voiceLicenseText by remember { mutableStateOf("La licence complète sera fournie dans le paquet vocal BOZER.") }
+    var pendingVoicePlayback by remember { mutableStateOf<Pair<String, Long?>?>(null) }
     var speakingMessageCreatedAt by remember { mutableStateOf<Long?>(null) }
     var speechStart by remember { mutableIntStateOf(0) }
     var speechLength by remember { mutableIntStateOf(0) }
@@ -139,6 +146,7 @@ internal fun BozerChatExperience(
 
     DisposableEffect(voiceOutput) {
         voiceOutput.onStatusChanged = { status -> voiceStatus = status }
+        voiceStatus = voiceOutput.statusDescription
         onDispose { voiceOutput.onStatusChanged = null }
     }
 
@@ -191,6 +199,56 @@ internal fun BozerChatExperience(
         installAndLoad()
     }
 
+    fun playVoiceNow(text: String, messageId: Long?) {
+        speechStart = 0
+        speechLength = 0
+        val accepted = voiceOutput.speak(
+            text,
+            onStart = { speakingMessageCreatedAt = messageId },
+            onRange = { start, length ->
+                if (messageId != null && speakingMessageCreatedAt == messageId) {
+                    speechStart = start
+                    speechLength = length
+                }
+            },
+            onDone = {
+                if (speakingMessageCreatedAt == messageId) {
+                    speakingMessageCreatedAt = null
+                    speechStart = 0
+                    speechLength = 0
+                }
+            },
+            onError = {
+                if (speakingMessageCreatedAt == messageId) {
+                    speakingMessageCreatedAt = null
+                    speechStart = 0
+                    speechLength = 0
+                }
+            }
+        )
+        if (!accepted) speakingMessageCreatedAt = null
+    }
+
+    fun requestVoicePlayback(text: String, messageId: Long?) {
+        if (!voiceLicenseAccepted) {
+            pendingVoicePlayback = text to messageId
+            voiceLicenseFullOpen = false
+            voiceLicenseDialogOpen = true
+        } else {
+            playVoiceNow(text, messageId)
+        }
+    }
+
+    fun loadVoiceLicenseText() {
+        voiceLicenseText = try {
+            activity.assets.open("bozer-voice/OPENRAIL-M-LICENSE.txt")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } catch (_: Exception) {
+            "Le texte intégral sera inclus lors de la préparation du paquet de voix hors ligne. " +
+                "Le modèle vocal Supertonic 3 est soumis à la licence BigScience OpenRAIL-M."
+        }
+    }
+
     fun send() {
         val text = draft.trim()
         if (text.isEmpty() || sending) return
@@ -225,34 +283,7 @@ internal fun BozerChatExperience(
                         // that it could not be persisted.
                     }
                     if (voiceEnabled) {
-                        val speechMessageId = assistantMessage.createdAt
-                        speechStart = 0
-                        speechLength = 0
-                        val accepted = voiceOutput.speak(
-                            answer,
-                            onStart = { speakingMessageCreatedAt = speechMessageId },
-                            onRange = { start, length ->
-                                if (speakingMessageCreatedAt == speechMessageId) {
-                                    speechStart = start
-                                    speechLength = length
-                                }
-                            },
-                            onDone = {
-                                if (speakingMessageCreatedAt == speechMessageId) {
-                                    speakingMessageCreatedAt = null
-                                    speechStart = 0
-                                    speechLength = 0
-                                }
-                            },
-                            onError = {
-                                if (speakingMessageCreatedAt == speechMessageId) {
-                                    speakingMessageCreatedAt = null
-                                    speechStart = 0
-                                    speechLength = 0
-                                }
-                            }
-                        )
-                        if (!accepted) speakingMessageCreatedAt = null
+                        requestVoicePlayback(answer, assistantMessage.createdAt)
                     }
                 } else {
                     conversationRecords = repository.conversations(historyQuery)
@@ -625,9 +656,17 @@ internal fun BozerChatExperience(
                 voiceStatus = voiceStatus,
                 offlineSpeechStatus = activity.offlineSpeechStatus(),
                 onPreviewVoice = {
-                    voiceOutput.speak("Bonjour. Je suis BOZER. Je suis prêt à t'aider, même sans connexion Internet.")
+                    requestVoicePlayback(
+                        "Bonjour. Je suis BOZER. Je suis prêt à t'aider, même sans connexion Internet.",
+                        null
+                    )
                 },
-                onManageVoice = { activity.openTextToSpeechSettings() },
+                voiceLicenseAccepted = voiceLicenseAccepted,
+                onShowVoiceLicense = {
+                    voiceLicenseFullOpen = false
+                    voiceLicenseDialogOpen = true
+                    loadVoiceLicenseText()
+                },
                 microphoneGranted = activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED,
                 exactAlarmsAllowed = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
@@ -670,6 +709,99 @@ internal fun BozerChatExperience(
                     actionRecords = emptyList()
                 },
                 onClose = { settingsOpen = false }
+            )
+        }
+
+        if (voiceLicenseDialogOpen) {
+            AlertDialog(
+                onDismissRequest = {
+                    voiceLicenseDialogOpen = false
+                    voiceLicenseFullOpen = false
+                },
+                containerColor = BozerWhite,
+                title = {
+                    Text(
+                        if (voiceLicenseFullOpen) "Licence OpenRAIL-M"
+                        else "Conditions de la voix BOZER",
+                        color = BozerInk,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                text = {
+                    if (voiceLicenseFullOpen) {
+                        Column(
+                            Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(voiceLicenseText, color = BozerMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                        }
+                    } else {
+                        Column(
+                            Modifier.heightIn(max = 370.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Text(
+                                "La voix masculine BOZER utilise le modèle neuronal Supertonic 3. La synthèse est exécutée sur le téléphone, sans envoyer ton texte à un service vocal.",
+                                color = BozerInk,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp
+                            )
+                            Text(
+                                "Les poids du modèle sont soumis à la licence BigScience OpenRAIL-M. Elle interdit notamment les usages illégaux, le harcèlement ou la diffamation, l'usurpation d'identité sans consentement, la diffusion de fausses informations destinées à nuire, la discrimination et certaines décisions automatisées nuisibles.",
+                                color = BozerMuted,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
+                            )
+                            Text(
+                                "La voix est générée par une intelligence artificielle. Ne la présente pas comme l'enregistrement réel d'une personne. Le texte intégral de la licence est fourni avec le modèle.",
+                                color = BozerMuted,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
+                            )
+                            TextButton(onClick = {
+                                loadVoiceLicenseText()
+                                voiceLicenseFullOpen = true
+                            }) {
+                                Text("Lire la licence complète", color = BozerAccent)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    if (voiceLicenseFullOpen) {
+                        TextButton(onClick = { voiceLicenseFullOpen = false }) {
+                            Text("Retour", color = BozerInk)
+                        }
+                    } else if (voiceLicenseAccepted) {
+                        TextButton(onClick = { voiceLicenseDialogOpen = false }) {
+                            Text("Fermer", color = BozerInk)
+                        }
+                    } else {
+                        TextButton(onClick = {
+                            voiceLicenseAccepted = true
+                            preferences.edit().putBoolean("bozer_voice_license_accepted", true).apply()
+                            voiceOutput.acceptLicenseAndInitialize()
+                            voiceLicenseDialogOpen = false
+                            val pending = pendingVoicePlayback
+                            pendingVoicePlayback = null
+                            if (pending != null) playVoiceNow(pending.first, pending.second)
+                        }) {
+                            Text("Accepter et activer", color = BozerInk)
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        if (voiceLicenseFullOpen) {
+                            voiceLicenseFullOpen = false
+                        } else {
+                            voiceLicenseDialogOpen = false
+                            pendingVoicePlayback = null
+                        }
+                    }) {
+                        Text(if (voiceLicenseFullOpen) "Fermer" else "Refuser", color = BozerMuted)
+                    }
+                }
             )
         }
 
