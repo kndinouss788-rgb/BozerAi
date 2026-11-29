@@ -19,6 +19,7 @@ sealed interface BozerIntent {
     data class SecretaryEditTask(val oldTitle: String, val newTitle: String) : BozerIntent
     data object SecretaryListTasks : BozerIntent
     data class Conversation(val text: String) : BozerIntent
+    data class Clarification(val message: String) : BozerIntent
 }
 
 enum class BozerToolState { AVAILABLE, IN_DEVELOPMENT, PLANNED }
@@ -136,6 +137,12 @@ class BozerTaskPlanner {
                 BozerTaskStep(3, "Enregistrer le tour dans l'historique local", false, "Insertion SQLite effectuée")
             )
         )
+        is BozerIntent.Clarification -> BozerTaskPlan(
+            intent,
+            listOf(
+                BozerTaskStep(1, "Demander la précision manquante", false, "Aucune action n'est exécutée tant que la demande reste ambiguë")
+            )
+        )
     }
 }
 
@@ -146,8 +153,12 @@ class BozerOrchestrator(
     private val reminderContext: Context? = null
 ) {
     fun classify(text: String): BozerIntent {
-        PhoneActionPlanner.parse(text)?.let { return BozerIntent.AndroidAction(it) }
-        extractSecretaryTask(text)?.let { return it }
+        val normalizedInput = text.trim().trimEnd('.', '!', '?')
+        if (normalizedInput.isBlank()) {
+            return BozerIntent.Clarification("Dis-moi ce que tu souhaites faire.")
+        }
+        PhoneActionPlanner.parse(normalizedInput)?.let { return BozerIntent.AndroidAction(it) }
+        extractSecretaryTask(normalizedInput)?.let { return it }
         extractSecretaryEdit(text)?.let { return it }
         extractSecretaryCompletion(text)?.let { return it }
         extractTranslation(text)?.let { return it }
@@ -162,6 +173,7 @@ class BozerOrchestrator(
         return when (intent) {
             is BozerIntent.Translation ->
                 repository.translate(intent.sourceText, intent.targetLanguage)
+            is BozerIntent.Clarification -> intent.message
             is BozerIntent.SecretaryAddTask -> {
                 val id = repository.addSecretaryTask(intent.title)
                 if (id <= 0L) {
@@ -311,7 +323,7 @@ class BozerOrchestrator(
         }
     }
 
-    private fun extractSecretaryTask(text: String): BozerIntent.SecretaryAddTask? {
+    private fun extractSecretaryTask(text: String): BozerIntent? {
         val normalized = text.trim().trimEnd('.', '!', '?')
         val dayPattern = """(demain|aujourd'hui|aujourd hui|ce soir|ce matin)"""
         val timePattern = """(\d{1,2})(?:\s*(?:h|:)\s*(\d{1,2})?)?"""
@@ -328,7 +340,7 @@ class BozerOrchestrator(
                 dayBeforeTask.groupValues[2],
                 dayBeforeTask.groupValues[3]
             )
-            return buildSecretaryTask(title, dueAt)
+            return buildScheduledSecretaryTask(title, dueAt)
         }
 
         // Natural reminder order: "rappelle-moi de faire X demain à 18 h".
@@ -350,7 +362,7 @@ class BozerOrchestrator(
                 match.groupValues[3],
                 match.groupValues[4]
             )
-            return buildSecretaryTask(title, dueAt)
+            return buildScheduledSecretaryTask(title, dueAt)
         }
 
         val patterns = listOf(
@@ -370,12 +382,25 @@ class BozerOrchestrator(
     private fun resolveSecretaryDeadline(day: String, hourText: String, minuteText: String): Long? {
         val hour = hourText.toIntOrNull() ?: return null
         val minute = minuteText.takeIf(String::isNotBlank)?.toIntOrNull() ?: 0
-        if (hour !in 0..23 || minute !in 0..59) return 0L
+        if (hour !in 0..23 || minute !in 0..59) return null
         return try {
             AlarmTimeParser.resolve(day, hour, minute)
-        } catch (_: IllegalArgumentException) {
-            0L
+        } catch (_: RuntimeException) {
+            null
         }
+    }
+
+    private fun buildScheduledSecretaryTask(title: String, dueAtMillis: Long?): BozerIntent {
+        val cleanTitle = title.trim().trimEnd('.', '!', '?')
+        if (cleanTitle.length !in 2..180) {
+            return BozerIntent.Clarification("Quel est le titre exact de la tâche à ajouter ?")
+        }
+        if (dueAtMillis == null || dueAtMillis <= System.currentTimeMillis()) {
+            return BozerIntent.Clarification(
+                "L'heure demandée est invalide ou déjà passée. Donne-moi une heure future, par exemple : « demain à 18 h »."
+            )
+        }
+        return BozerIntent.SecretaryAddTask(cleanTitle, dueAtMillis)
     }
 
     private fun buildSecretaryTask(title: String, dueAtMillis: Long?): BozerIntent.SecretaryAddTask? {
@@ -411,13 +436,17 @@ class BozerOrchestrator(
     ): List<SecretaryTask> {
         val normalizedQuery = normalizeSecretaryText(query)
         if (normalizedQuery.isBlank()) return emptyList()
+        val numericIndex = normalizedQuery.toIntOrNull()
+        if (numericIndex != null) {
+            return if (numericIndex in 1..tasks.size) listOf(tasks[numericIndex - 1]) else emptyList()
+        }
         val exact = tasks.filter { normalizeSecretaryText(it.title) == normalizedQuery }
         if (exact.isNotEmpty()) return exact
         val words = normalizedQuery.split(' ').filter { it.length >= 3 }
         return tasks.filter { task ->
             val title = normalizeSecretaryText(task.title)
             val titleWords = title.split(' ').toSet()
-            title.contains(normalizedQuery) ||
+            (" $title ").contains(" $normalizedQuery ") ||
                 (words.isNotEmpty() && words.all { word -> word in titleWords })
         }
     }
@@ -433,8 +462,9 @@ class BozerOrchestrator(
                 RegexOption.IGNORE_CASE
             )
         )
+        val cleanInput = text.trim().trimEnd('.', '!', '?')
         val query = patterns.firstNotNullOfOrNull { pattern ->
-            pattern.find(text.trim())?.groupValues?.getOrNull(1)?.trim()
+            pattern.find(cleanInput)?.groupValues?.getOrNull(1)?.trim()
         } ?: return null
         return query.takeIf { it.length in 1..180 }?.let(BozerIntent::SecretaryCompleteTask)
     }
