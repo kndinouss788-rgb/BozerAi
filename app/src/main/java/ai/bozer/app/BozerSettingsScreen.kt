@@ -33,11 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val SettingsInk = Color(0xFF202A2F)
-private val SettingsMuted = Color(0xFF7B898F)
-private val SettingsLine = Color(0xFFDCE4E7)
+private val SettingsInk = Color(0xFF1C3035)
+private val SettingsMuted = Color(0xFF71858A)
+private val SettingsLine = Color(0xFFD8E5E0)
 private val SettingsSurface = Color(0xFFFFFFFF)
-private val SettingsAccent = Color(0xFF71858D)
+private val SettingsAccent = Color(0xFF4E9186)
 
 @Composable
 internal fun BozerSettingsScreen(
@@ -73,7 +73,7 @@ internal fun BozerSettingsScreen(
     onClearActionHistory: () -> Unit,
     onClose: () -> Unit
 ) {
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF6F8F9)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
@@ -88,6 +88,8 @@ internal fun BozerSettingsScreen(
                     color = SettingsAccent,
                     fontSize = 31.sp
                 )
+                Spacer(Modifier.width(8.dp))
+                BozerLivingOrb(size = 25.dp, active = false)
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text("Réglages", color = SettingsInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
@@ -118,8 +120,8 @@ internal fun BozerSettingsScreen(
                             Text(
                                 mode.label,
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) Color(0xFFE5ECEF) else Color(0xFFF7F9FA))
-                                    .border(1.dp, if (selected) Color(0xFFB5C4CA) else SettingsLine, RoundedCornerShape(12.dp))
+                                    .background(if (selected) Color(0xFFDDEDE6) else Color(0xFFF2F7F3))
+                                    .border(1.dp, if (selected) Color(0xFF9BC7BA) else SettingsLine, RoundedCornerShape(12.dp))
                                     .clickable { onBrainModeChange(mode) }
                                     .padding(horizontal = 4.dp, vertical = 11.dp),
                                 color = if (selected) SettingsInk else SettingsMuted,
