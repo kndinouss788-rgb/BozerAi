@@ -394,8 +394,15 @@ RÈGLES :
 
     private companion object {
         const val MAX_RELEVANT_MEMORIES = 5
-        const val MAX_RECENT_HISTORY_CHARS = 4200
-        const val MAX_MESSAGE_CHARS = 700
+        const val MAX_RECENT_TURNS = 8
+        const val MAX_SUMMARY_TURNS = 3
+        const val MAX_SUMMARY_MESSAGE_CHARS = 120
+        const val MAX_RECENT_HISTORY_CHARS = 3200
+        const val MAX_MESSAGE_CHARS = 600
+        const val MAX_PROMPT_SEARCH_RESULTS = 3
+        const val MAX_SEARCH_TITLE_CHARS = 120
+        const val MAX_SEARCH_URL_CHARS = 160
+        const val MAX_SEARCH_SNIPPET_CHARS = 180
         val MEMORY_STOP_WORDS = setOf(
             "alors", "avec", "avoir", "cela", "ceci", "cette", "chose", "combien",
             "comme", "dans", "des", "deux", "elle", "elles", "est", "etre", "fait",
