@@ -41,7 +41,7 @@ android {
     // Keep the large GGUF model uncompressed inside the APK; Android copies it
     // from the asset into private app storage before llama.cpp memory-maps it.
     androidResources {
-        noCompress += "gguf"
+        noCompress += listOf("gguf", "onnx", "bin", "json")
     }
 
     buildFeatures { compose = true; buildConfig = true }
@@ -61,6 +61,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // Local neural speech synthesis (Apache-2.0 runtime); model weights are separately licensed.
+    implementation("com.github.k2-fsa:sherpa-onnx:v2.0.3")
     debugImplementation("androidx.compose.ui:ui-tooling")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
