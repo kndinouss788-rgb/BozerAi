@@ -98,14 +98,23 @@ class BozerTaskPlanner {
                 BozerTaskStep(3, "Conserver le sens et le ton sans ajouter de commentaire", false, "Traduction non vide affichée")
             )
         )
-        is BozerIntent.SecretaryAddTask -> BozerTaskPlan(
-            intent,
-            listOf(
-                BozerTaskStep(1, "Valider le titre de la tâche", false, "Titre non vide"),
-                BozerTaskStep(2, "Enregistrer la tâche dans SQLite", false, "Identifiant de tâche retourné"),
-                BozerTaskStep(3, "Confirmer l'enregistrement réel", false, "Tâche relue depuis SQLite")
-            )
-        )
+        is BozerIntent.SecretaryAddTask -> {
+            val steps = if (intent.dueAtMillis == null) {
+                listOf(
+                    BozerTaskStep(1, "Valider le titre de la tâche", false, "Titre entre 2 et 180 caractères"),
+                    BozerTaskStep(2, "Enregistrer la tâche dans SQLite", false, "Identifiant de tâche retourné"),
+                    BozerTaskStep(3, "Relire la tâche enregistrée", false, "Tâche retrouvée depuis SQLite")
+                )
+            } else {
+                listOf(
+                    BozerTaskStep(1, "Valider le titre et l'échéance future", false, "Titre valide et échéance postérieure à maintenant"),
+                    BozerTaskStep(2, "Enregistrer la tâche dans SQLite", false, "Identifiant de tâche retourné"),
+                    BozerTaskStep(3, "Vérifier les permissions Android puis programmer l'alarme", false, "AlarmManager confirme la programmation"),
+                    BozerTaskStep(4, "Enregistrer et relire l'échéance", false, "Échéance relue depuis SQLite ; alarme annulée si la persistance échoue")
+                )
+            }
+            BozerTaskPlan(intent, steps)
+        }
         is BozerIntent.SecretaryEditTask -> BozerTaskPlan(
             intent,
             listOf(
