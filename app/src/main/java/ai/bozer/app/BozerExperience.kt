@@ -758,6 +758,13 @@ internal fun BozerChatExperience(
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp
                             )
+                            Text(
+                                "En appuyant sur « Accepter et activer », tu confirmes accepter l'intégralité de la licence OpenRAIL-M, y compris son annexe A et ses restrictions d'utilisation.",
+                                color = BozerInk,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                                fontWeight = FontWeight.Medium
+                            )
                             TextButton(onClick = {
                                 loadVoiceLicenseText()
                                 voiceLicenseFullOpen = true
