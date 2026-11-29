@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -397,15 +399,21 @@ internal fun BozerDocumentsScreen(onClose: () -> Unit) {
                 .padding(horizontal = 19.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                "‹  DOCUMENTS",
-                modifier = Modifier
-                    .background(Color.White, RoundedCornerShape(15.dp))
-                    .padding(horizontal = 13.dp, vertical = 9.dp),
-                color = Color(0xFF4E9186),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                BozerLivingOrb(size = 27.dp, active = false)
+                Text(
+                    "‹  DOCUMENTS",
+                    modifier = Modifier
+                        .background(Color.White.copy(alpha = 0.82f), RoundedCornerShape(15.dp))
+                        .padding(horizontal = 13.dp, vertical = 9.dp),
+                    color = Color(0xFF4E9186),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
             Text(
                 "Créer un document",
                 color = Color(0xFF1C3035),
