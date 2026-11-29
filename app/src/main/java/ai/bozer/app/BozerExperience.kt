@@ -104,6 +104,7 @@ internal fun BozerChatExperience(
     var secretaryOpen by remember { mutableStateOf(false) }
     var documentsOpen by remember { mutableStateOf(false) }
     var businessOpen by remember { mutableStateOf(false) }
+    var developerOpen by remember { mutableStateOf(false) }
     var secretaryTasks by remember { mutableStateOf(repository.secretaryTasks()) }
     var memoryOpen by remember { mutableStateOf(false) }
     var memoryFacts by remember { mutableStateOf(repository.rememberedFacts()) }
@@ -512,6 +513,10 @@ internal fun BozerChatExperience(
                     terminalOpen = false
                     businessOpen = true
                 },
+                onDeveloper = {
+                    terminalOpen = false
+                    developerOpen = true
+                },
                 onMemory = {
                     terminalOpen = false
                     memoryFacts = repository.rememberedFacts()
@@ -526,6 +531,10 @@ internal fun BozerChatExperience(
 
         if (businessOpen) {
             BozerBusinessScreen(onClose = { businessOpen = false })
+        }
+
+        if (developerOpen) {
+            BozerDeveloperScreen(onClose = { developerOpen = false })
         }
 
         if (historyOpen) {
