@@ -12,6 +12,7 @@ sealed interface BozerIntent {
     data class Translation(val targetLanguage: String, val sourceText: String) : BozerIntent
     data class SecretaryAddTask(val title: String) : BozerIntent
     data class SecretaryCompleteTask(val query: String) : BozerIntent
+    data class SecretaryEditTask(val oldTitle: String, val newTitle: String) : BozerIntent
     data object SecretaryListTasks : BozerIntent
     data class Conversation(val text: String) : BozerIntent
 }
@@ -100,6 +101,14 @@ class BozerTaskPlanner {
                 BozerTaskStep(3, "Confirmer l'enregistrement réel", false, "Tâche relue depuis SQLite")
             )
         )
+        is BozerIntent.SecretaryEditTask -> BozerTaskPlan(
+            intent,
+            listOf(
+                BozerTaskStep(1, "Identifier une tâche existante sans ambiguïté", false, "Une seule tâche correspond au titre"),
+                BozerTaskStep(2, "Mettre à jour son titre dans SQLite", false, "L'écriture SQLite est acceptée"),
+                BozerTaskStep(3, "Relire le titre enregistré", false, "Le nouveau titre est confirmé depuis SQLite")
+            )
+        )
         is BozerIntent.SecretaryCompleteTask -> BozerTaskPlan(
             intent,
             listOf(
@@ -134,6 +143,7 @@ class BozerOrchestrator(
     fun classify(text: String): BozerIntent {
         PhoneActionPlanner.parse(text)?.let { return BozerIntent.AndroidAction(it) }
         extractSecretaryTask(text)?.let { return it }
+        extractSecretaryEdit(text)?.let { return it }
         extractSecretaryCompletion(text)?.let { return it }
         extractTranslation(text)?.let { return it }
         if (isSecretaryListRequest(text)) return BozerIntent.SecretaryListTasks
@@ -155,6 +165,71 @@ class BozerOrchestrator(
                     else "La tâche a reçu l'identifiant $id, mais je n'ai pas pu la relire. Vérifie la liste SECRETARY."
                 } else {
                     "Je n'ai pas pu enregistrer cette tâche. Le titre est vide ou le stockage a refusé l'écriture."
+                }
+            }
+            is BozerIntent.SecretaryCompleteTask -> {
+                val allTasks = repository.secretaryTasks()
+                val exactMatches = matchingSecretaryTasks(intent.query, allTasks)
+                    .filter { normalizeSecretaryText(it.title) == normalizeSecretaryText(intent.query) }
+                if (exactMatches.size == 1 && exactMatches.single().isCompleted) {
+                    "Cette tâche est déjà marquée comme terminée."
+                } else {
+                    val activeTasks = allTasks.filterNot { it.isCompleted }
+                    val matches = matchingSecretaryTasks(intent.query, activeTasks)
+                    when {
+                        activeTasks.isEmpty() ->
+                            "Tu n'as aucune tâche active à terminer."
+                        matches.isEmpty() ->
+                            "Je n'ai pas trouvé de tâche active correspondant à « ${intent.query} »."
+                        matches.size > 1 -> buildString {
+                            append("Plusieurs tâches correspondent. Laquelle veux-tu terminer ?\n")
+                            matches.take(5).forEachIndexed { index, task ->
+                                append(index + 1).append(". ").append(task.title).append('\n')
+                            }
+                        }.trim()
+                        else -> {
+                            val task = matches.single()
+                            val written = repository.setSecretaryTaskCompleted(task.id, true)
+                            val verified = if (written) {
+                                repository.secretaryTasks().firstOrNull { it.id == task.id }
+                            } else null
+                            if (verified?.isCompleted == true) {
+                                "C'est fait. « ${verified.title} » est marquée comme terminée."
+                            } else {
+                                "Je n'ai pas pu confirmer la mise à jour de « ${task.title} ». La tâche n'est pas annoncée comme terminée."
+                            }
+                        }
+                    }
+                }
+            }
+            is BozerIntent.SecretaryEditTask -> {
+                val allTasks = repository.secretaryTasks()
+                val matches = matchingSecretaryTasks(intent.oldTitle, allTasks)
+                when {
+                    intent.newTitle.isBlank() ->
+                        "Indique le nouveau titre de la tâche."
+                    intent.newTitle.trim().length > 180 ->
+                        "Le nouveau titre est trop long. Utilise 180 caractères maximum."
+                    matches.isEmpty() ->
+                        "Je n'ai pas trouvé de tâche correspondant à « ${intent.oldTitle} »."
+                    matches.size > 1 -> buildString {
+                        append("Plusieurs tâches correspondent. Laquelle veux-tu renommer ?\n")
+                        matches.take(5).forEachIndexed { index, task ->
+                            append(index + 1).append(". ").append(task.title).append('\n')
+                        }
+                    }.trim()
+                    else -> {
+                        val task = matches.single()
+                        val written = repository.updateSecretaryTaskTitle(task.id, intent.newTitle)
+                        val verified = if (written) {
+                            repository.secretaryTasks().firstOrNull { it.id == task.id }
+                        } else null
+                        if (verified?.title == intent.newTitle.trim()) {
+                            "C'est noté. « ${task.title} » s'appelle maintenant « ${verified.title} »."
+                        } else {
+                            "Je n'ai pas pu confirmer le nouveau titre dans la liste SECRETARY."
+                        }
+                    }
                 }
             }
             BozerIntent.SecretaryListTasks -> {
@@ -197,6 +272,43 @@ class BozerOrchestrator(
         val match = patterns.firstNotNullOfOrNull { it.find(normalized) } ?: return null
         val title = match.groupValues[1].trim().trimEnd('.', '!', '?')
         return title.takeIf { it.length in 2..180 }?.let(BozerIntent::SecretaryAddTask)
+    }
+
+    private fun extractSecretaryEdit(text: String): BozerIntent.SecretaryEditTask? {
+        val match = Regex(
+            """^(?:renomme|renommer|modifie|modifier|change)\s+(?:la\s+)?tâche\s+(.+?)\s+(?:en|par)\s+(.+)$""",
+            RegexOption.IGNORE_CASE
+        ).find(text.trim()) ?: return null
+        val oldTitle = match.groupValues[1].trim().trim('"', '«', '»', ':')
+        val newTitle = match.groupValues[2].trim().trim('"', '«', '»').trimEnd('.', '!', '?')
+        if (oldTitle.length !in 2..180 || newTitle.length !in 2..180) return null
+        return BozerIntent.SecretaryEditTask(oldTitle, newTitle)
+    }
+
+    private fun normalizeSecretaryText(value: String): String =
+        java.text.Normalizer.normalize(value.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim()
+
+    /**
+     * Exact title matches win. Fuzzy matches are limited to titles containing
+     * the phrase or all meaningful query words; callers must stop on ambiguity.
+     */
+    private fun matchingSecretaryTasks(
+        query: String,
+        tasks: List<SecretaryTask>
+    ): List<SecretaryTask> {
+        val normalizedQuery = normalizeSecretaryText(query)
+        if (normalizedQuery.isBlank()) return emptyList()
+        val exact = tasks.filter { normalizeSecretaryText(it.title) == normalizedQuery }
+        if (exact.isNotEmpty()) return exact
+        val words = normalizedQuery.split(' ').filter { it.length >= 3 }
+        return tasks.filter { task ->
+            val title = normalizeSecretaryText(task.title)
+            title.contains(normalizedQuery) ||
+                (words.isNotEmpty() && words.all(title.split(' ')::contains))
+        }
     }
 
     private fun extractSecretaryCompletion(text: String): BozerIntent.SecretaryCompleteTask? {
