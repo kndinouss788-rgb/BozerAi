@@ -130,7 +130,9 @@ internal fun BozerChatExperience(
 
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-    val orchestrator = remember(repository) { BozerOrchestrator(repository) }
+    val orchestrator = remember(repository, activity) {
+        BozerOrchestrator(repository, reminderContext = activity.applicationContext)
+    }
     var activeTaskPlan by remember { mutableStateOf<BozerTaskPlan?>(null) }
 
     LaunchedEffect(brainMode) {
