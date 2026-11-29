@@ -376,7 +376,7 @@ internal class BozerAgentEngine(
         }
         require(cleanGoal.none { it == 0.toChar() }) { "L'objectif contient un caractère interdit." }
         val safeGeneratedPlan = generatedPlan?.trim()
-            ?.replace("\\u0000", "")
+            ?.filterNot { it == 0.toChar() }
             ?.take(6_000)
             ?.takeIf { it.isNotBlank() }
 
