@@ -286,7 +286,32 @@ internal fun BozerChatExperience(
             try {
                 val answer = withContext(Dispatchers.IO) {
                     if (intent is BozerIntent.RealityMission) {
-                        val missionId = agentEngine.createRealityMission(intent.goal)
+                        // Mode Réalité stays free: ask only the selected local brain.
+                        // The ONLINE mode deliberately skips remote inference for this feature.
+                        val localPlan = if (repository.brainMode != BrainMode.ONLINE) {
+                            runCatching {
+                                repository.reply(
+                                    listOf(
+                                        ChatMessage(
+                                            role = "user",
+                                            content = buildString {
+                                                appendLine("Tu es le planificateur local de BOZER.")
+                                                appendLine("Propose un plan d'action concret en français, en 5 à 7 étapes courtes.")
+                                                appendLine("Ne prétends pas avoir recherché sur Internet ni avoir exécuté une action.")
+                                                appendLine("Réponds uniquement avec les étapes du plan.")
+                                                appendLine("Objectif à organiser :")
+                                                appendLine(intent.goal)
+                                            }
+                                        )
+                                    )
+                                )
+                            }.getOrNull()?.takeIf {
+                                it.isNotBlank() &&
+                                    !it.startsWith("Le cerveau local n'est pas encore", ignoreCase = true) &&
+                                    !it.startsWith("Le moteur n'a produit", ignoreCase = true)
+                            }?.take(6_000)
+                        } else null
+                        val missionId = agentEngine.createRealityMission(intent.goal, localPlan)
                         val result = agentEngine.runUntilPause(missionId)
                         buildString {
                             append("J'ai préparé ta mission Mode Réalité n°")
