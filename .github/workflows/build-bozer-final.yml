@@ -9,7 +9,7 @@ on:
       - bozer-final-construction
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: bozer-final-apk
@@ -72,6 +72,16 @@ jobs:
           unzip -l "$APK" | grep -E 'assets/BOZER_MODEL_LICENSE.txt'
           sha256sum "$APK"
           ls -lh "$APK"
+
+      - name: Publish APK as a GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bozer-debug-${{ github.run_number }}
+          name: BOZER Debug APK (build ${{ github.run_number }})
+          draft: false
+          prerelease: true
+          files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
 
       - name: Prepare BOZER APK transfer parts
         run: |
