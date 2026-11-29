@@ -156,6 +156,10 @@ internal fun BozerChatExperience(
         onDispose { voiceOutput.onStatusChanged = null }
     }
 
+    DisposableEffect(agentEngine) {
+        onDispose { agentEngine.close() }
+    }
+
     LaunchedEffect(brainMode) {
         repository.brainMode = brainMode
         preferences.edit().putString("brain_mode_v2", brainMode.name).apply()
