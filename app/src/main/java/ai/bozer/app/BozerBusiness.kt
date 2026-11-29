@@ -57,7 +57,7 @@ import java.util.Locale
 
 private val BusinessInk = Color(0xFF1C3035)
 private val BusinessMuted = Color(0xFF71858A)
-private val BusinessPearl = Color.Transparent
+private val BusinessPearl = Color(0xEDFFFEFA)
 private val BusinessLine = Color(0xFFD8E5E0)
 private val BusinessAccent = Color(0xFF4E9186)
 
