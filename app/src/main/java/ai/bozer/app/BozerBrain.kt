@@ -42,7 +42,7 @@ class BozerToolRegistry {
         BozerToolDefinition("android_action", "Actions Android de base", BozerToolState.AVAILABLE, true),
         BozerToolDefinition("secretary", "Tâches et rappels locaux", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("agent_workflows", "Agent multi-étapes", BozerToolState.PLANNED, true),
-        BozerToolDefinition("documents", "Documents PDF/DOCX", BozerToolState.PLANNED, false),
+        BozerToolDefinition("documents", "Création locale de PDF", BozerToolState.IN_DEVELOPMENT, false),
         BozerToolDefinition("business", "Business", BozerToolState.PLANNED, false),
         BozerToolDefinition("translation", "Traduction spécialisée", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("developer", "Développement logiciel intégré", BozerToolState.PLANNED, true)
