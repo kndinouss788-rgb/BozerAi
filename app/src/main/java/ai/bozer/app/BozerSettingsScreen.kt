@@ -55,7 +55,8 @@ internal fun BozerSettingsScreen(
     voiceStatus: String,
     offlineSpeechStatus: String,
     onPreviewVoice: () -> Unit,
-    onManageVoice: () -> Unit,
+    voiceLicenseAccepted: Boolean,
+    onShowVoiceLicense: () -> Unit,
     microphoneGranted: Boolean,
     exactAlarmsAllowed: Boolean,
     notificationsAllowed: Boolean,
@@ -176,19 +177,24 @@ internal fun BozerSettingsScreen(
                         onChange = onVoiceEnabledChange
                     )
                     Divider(color = SettingsLine)
-                    StatusLine("Synthèse locale", if (ttsAvailable) "Prête · hors ligne" else "Voix française locale indisponible")
+                    StatusLine("Synthèse neurale", if (ttsAvailable) "Prête · hors ligne" else "En attente de licence ou de chargement")
                     Text(voiceStatus, color = SettingsMuted, fontSize = 11.sp, lineHeight = 16.sp)
                     Button(
                         onClick = onPreviewVoice,
-                        enabled = ttsAvailable,
+                        enabled = voiceLicenseAccepted && ttsAvailable,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(13.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = SettingsInk)
                     ) {
                         Text("Écouter la voix BOZER", color = Color.White)
                     }
-                    TextButton(onClick = onManageVoice) {
-                        Text("Gérer les voix hors ligne dans Android", color = SettingsAccent)
+                    StatusLine("Licence du modèle", if (voiceLicenseAccepted) "Acceptée" else "À lire avant la première lecture")
+                    TextButton(onClick = onShowVoiceLicense) {
+                        Text(
+                            if (voiceLicenseAccepted) "Consulter la licence de la voix"
+                            else "Lire et accepter les conditions de la voix",
+                            color = SettingsAccent
+                        )
                     }
                     Divider(color = SettingsLine)
                     StatusLine("Dictée française", offlineSpeechStatus)
