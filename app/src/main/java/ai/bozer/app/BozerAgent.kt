@@ -313,16 +313,16 @@ internal class BozerAgentEngine(
                 val path = runCatching { normalizeWorkspacePath(input.getString("path")) }.getOrNull()
                     ?: return "Créer un fichier dans l'espace privé BOZER."
                 val content = input.optString("content")
-                "Action : créer un fichier texte dans le stockage privé de BOZER.\\n" +
-                    "Destination : $path\\n" +
-                    "Taille : ${content.toByteArray(Charsets.UTF_8).size} octets.\\n" +
+                "Action : créer un fichier texte dans le stockage privé de BOZER.\n" +
+                    "Destination : $path\n" +
+                    "Taille : ${content.toByteArray(Charsets.UTF_8).size} octets.\n" +
                     "Aucun fichier existant avec un contenu différent ne sera écrasé. Le contenu restera dans l'espace privé de l'application."
             }
             TOOL_INSTALL_PLUGIN -> {
                 val manifest = runCatching { JSONObject(input.getString("manifest")) }.getOrNull()
                     ?: return "Installer un plugin local BOZER."
-                "Action : installer le plugin local « ${manifest.optString("name")} ».\\n" +
-                    "Identifiant : ${manifest.optString("id")}.\\n" +
+                "Action : installer le plugin local « ${manifest.optString("name")} ».\n" +
+                    "Identifiant : ${manifest.optString("id")}.\n" +
                     "Seul l'adaptateur local déclaré template_reply sera activé ; aucun script ni accès réseau ne sera exécuté."
             }
             else -> step.label
