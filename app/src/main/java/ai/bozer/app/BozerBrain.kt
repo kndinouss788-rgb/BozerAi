@@ -175,66 +175,77 @@ class BozerOrchestrator(
                 repository.translate(intent.sourceText, intent.targetLanguage)
             is BozerIntent.Clarification -> intent.message
             is BozerIntent.SecretaryAddTask -> {
-                if (intent.dueAtMillis != null && intent.dueAtMillis <= System.currentTimeMillis()) {
-                    "Cette échéance est déjà passée. Je n'ai rien ajouté ; indique une date future."
-                } else {
-                val id = repository.addSecretaryTask(intent.title)
-                if (id <= 0L) {
-                    "Je n'ai pas pu enregistrer cette tâche. Le titre est vide ou le stockage a refusé l'écriture."
-                } else {
-                    val saved = repository.secretaryTasks().firstOrNull { it.id == id }
-                    if (saved == null) {
-                        "La tâche a été enregistrée avec l'identifiant $id, mais je n'ai pas pu la relire."
-                    } else if (intent.dueAtMillis == null) {
-                        "C'est noté. J'ai ajouté « ${saved.title} » à ta liste SECRETARY."
-                    } else {
-                        val context = reminderContext
-                        if (context == null) {
-                            "J'ai ajouté « ${saved.title} » à SECRETARY, mais le rappel Android n'a pas été programmé car le service de rappel n'est pas disponible."
+                val cleanTitle = intent.title.trim()
+                when {
+                    cleanTitle.length !in 2..180 ->
+                        "Indique un titre de tâche compris entre 2 et 180 caractères."
+                    intent.dueAtMillis != null && intent.dueAtMillis <= System.currentTimeMillis() ->
+                        "Cette échéance est déjà passée. Je n'ai rien ajouté ; indique une date future."
+                    else -> {
+                        val id = repository.addSecretaryTask(cleanTitle)
+                        if (id <= 0L) {
+                            "Je n'ai pas pu enregistrer cette tâche. Le stockage a refusé l'écriture."
                         } else {
-                            when (val outcome = BozerAlarmScheduler.scheduleSecretaryReminder(
-                                context, saved, intent.dueAtMillis
-                            )) {
-                                else -> when (outcome.state) {
-                                    AlarmScheduleState.SCHEDULED -> {
-                                        val persisted = repository.updateSecretaryTaskDueAt(
-                                            saved.id, intent.dueAtMillis
-                                        )
-                                        if (persisted) {
-                                            val whenText = Instant.ofEpochMilli(intent.dueAtMillis)
-                                                .atZone(ZoneId.systemDefault())
-                                                .toLocalDateTime()
-                                                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", Locale.FRANCE))
-                                            repository.recordAction(
-                                                ActionLogEntry(
-                                                    actionType = "SECRETARY_RAPPEL",
-                                                    summary = "Rappel programmé pour une tâche SECRETARY",
-                                                    status = "PROGRAMMÉ",
-                                                    detail = "Rappel SECRETARY programmé pour le $whenText.",
-                                                    createdAt = System.currentTimeMillis()
-                                                )
+                            val saved = repository.secretaryTasks().firstOrNull { it.id == id }
+                            when {
+                                saved == null ->
+                                    "La tâche a été enregistrée, mais je n'ai pas pu la relire."
+                                intent.dueAtMillis == null ->
+                                    "C'est noté. J'ai ajouté « \${saved.title} » à ta liste SECRETARY."
+                                reminderContext == null ->
+                                    "J'ai ajouté « \${saved.title} » à SECRETARY, mais le rappel Android n'a pas été programmé car le service de rappel n'est pas disponible."
+                                else -> {
+                                    val outcome = BozerAlarmScheduler.scheduleSecretaryReminder(
+                                        reminderContext, saved, intent.dueAtMillis
+                                    )
+                                    when (outcome.state) {
+                                        AlarmScheduleState.SCHEDULED -> {
+                                            val persisted = repository.updateSecretaryTaskDueAt(
+                                                saved.id, intent.dueAtMillis
                                             )
-                                            "C'est noté. J'ai ajouté « ${saved.title} » et programmé son rappel pour le $whenText."
-                                        } else {
-                                            BozerAlarmScheduler.cancelSecretaryReminder(context, saved.id)
-                                            "La tâche est ajoutée, mais je n'ai pas pu enregistrer son échéance. Le rappel a été annulé."
+                                            if (persisted) {
+                                                val whenText = Instant.ofEpochMilli(intent.dueAtMillis)
+                                                    .atZone(ZoneId.systemDefault())
+                                                    .toLocalDateTime()
+                                                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", Locale.FRANCE))
+                                                repository.recordAction(
+                                                    ActionLogEntry(
+                                                        actionType = "SECRETARY_RAPPEL",
+                                                        summary = "Rappel programmé pour une tâche SECRETARY",
+                                                        status = "PROGRAMMÉ",
+                                                        detail = "Rappel SECRETARY programmé pour le $whenText.",
+                                                        createdAt = System.currentTimeMillis()
+                                                    )
+                                                )
+                                                "C'est noté. J'ai ajouté « \${saved.title} » et programmé son rappel pour le $whenText."
+                                            } else {
+                                                BozerAlarmScheduler.cancelSecretaryReminder(reminderContext, saved.id)
+                                                "La tâche est ajoutée, mais je n'ai pas pu enregistrer son échéance. Le rappel a été annulé."
+                                            }
                                         }
+                                        AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION -> {
+                                            try {
+                                                BozerAlarmScheduler.openExactAlarmSettings(reminderContext)
+                                            } catch (_: Exception) {
+                                                // The task remains saved; the reminder is not reported as scheduled.
+                                            }
+                                            "La tâche est ajoutée, mais Android doit autoriser les alarmes exactes avant de programmer le rappel."
+                                        }
+                                        AlarmScheduleState.NEED_NOTIFICATION_PERMISSION -> {
+                                            try {
+                                                BozerAlarmScheduler.openNotificationSettings(reminderContext)
+                                            } catch (_: Exception) {
+                                                // The task remains saved; the reminder is not reported as scheduled.
+                                            }
+                                            "La tâche est ajoutée, mais Android doit autoriser les notifications BOZER avant le rappel."
+                                        }
+                                        AlarmScheduleState.FAILED ->
+                                            "La tâche est ajoutée, mais le rappel n'a pas été programmé : \${outcome.message}"
                                     }
-                                    AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION -> {
-                                        try { BozerAlarmScheduler.openExactAlarmSettings(context) } catch (_: Exception) { }
-                                        "La tâche est ajoutée, mais Android doit autoriser les alarmes exactes. Active cette autorisation puis ajoute le rappel depuis SECRETARY."
-                                    }
-                                    AlarmScheduleState.NEED_NOTIFICATION_PERMISSION -> {
-                                        try { BozerAlarmScheduler.openNotificationSettings(context) } catch (_: Exception) { }
-                                        "La tâche est ajoutée, mais Android doit autoriser les notifications BOZER. Active-les puis ajoute le rappel depuis SECRETARY."
-                                    }
-                                    AlarmScheduleState.FAILED ->
-                                        "La tâche est ajoutée, mais le rappel n'a pas été programmé : ${outcome.message}"
                                 }
                             }
                         }
                     }
-                }
                 }
             }
             is BozerIntent.SecretaryCompleteTask -> {
