@@ -47,7 +47,8 @@ internal fun BozerTerminalSheet(
     onCommand: (String) -> Unit,
     onSecretary: () -> Unit,
     onMemory: () -> Unit,
-    onDocuments: () -> Unit
+    onDocuments: () -> Unit,
+    onBusiness: () -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -139,6 +140,11 @@ internal fun BozerTerminalSheet(
                     onClick = onSecretary
                 )
                 TerminalCommandRow(
+                    title = "Business",
+                    detail = "Suivre les recettes, dépenses et bilans",
+                    onClick = onBusiness
+                )
+                TerminalCommandRow(
                     title = "Traduire",
                     detail = "Traduction spécialisée avec le cerveau BOZER",
                     onClick = { onCommand("Traduis ce texte en ") }
@@ -165,7 +171,7 @@ internal fun BozerTerminalSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Recherche, actions Android, SECRETARY et TRANSLATOR ont des fonctions dédiées. DOCUMENTS importe et exporte les fichiers Word et crée des PDF ; l'extraction PDF avancée, BUSINESS, AGENT et DEVELOPER restent en construction.",
+                "Recherche, actions Android, SECRETARY, DOCUMENTS et BUSINESS disposent de fonctions locales dédiées. AGENT et DEVELOPER restent en construction.",
                 color = TerminalMuted,
                 fontSize = 10.sp,
                 lineHeight = 14.sp
