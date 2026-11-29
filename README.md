@@ -40,10 +40,10 @@ The model's French answer quality, first-load time, response latency, RAM use, h
 
 | Area | Present in recovered Android source | Remaining construction |
 |---|---|---|
-| Conversation | Chat screen, multi-turn local prompt, local/remote routing | Stabilize inference, context window, greeting quality, failure recovery and long-conversation handling |
+| Conversation | Chat screen, bounded multi-turn local prompt, rolling extractive context, explicit memory selection, local/remote routing and empty-output recovery | Compile and run source-level regressions in final validation; semantic memory retrieval and interrupted-generation recovery remain future work |
 | Memory | SQLite history, explicit remembered facts, edit/forget/clear, relevance retrieval, JSON export | Better semantic retrieval, stronger deletion/retention controls and encryption strategy |
 | Voice | Android speech recognition request; French TTS with character-range callbacks and synchronized text highlight | Improve user-visible states, interruption behavior and device fallback handling |
-| Phone actions | Confirmed app launch requests, exact AlarmManager alarms, reboot restoration, dialer/SMS handoff and privacy-conscious action journal | Broader natural-language understanding, scheduled-alarm management and richer result verification |
+| Phone actions | App launch, alarms, dialer/SMS handoff, privacy-conscious action journal, intent classification and auditable plans with confirmation gates | Add more action types and complete final verification across Android permission/device variants |
 | Research | Explicit search via public Bing RSS plus French Wikipedia fallback, bounded responses, provenance, links and dates when supplied | Verify external endpoint reliability, improve extraction/ranking and add official/institutional sources |
 | Terminal and settings | Lower Terminal via + or double-tap; full-screen settings; history, voice, privacy, memory, action journal and diagnostics | Polish adaptive animations, history browsing/search, reduce-effects option and final information architecture |
 | Modules | SECRETARY supports local tasks and Android reminders; DOCUMENTS imports/exports basic DOCX text and creates multi-page PDFs locally | Add PDF text extraction, richer DOCX formatting and complete BUSINESS, AGENT, RESEARCH and DEVELOPER |
