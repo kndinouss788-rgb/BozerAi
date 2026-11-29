@@ -89,35 +89,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
           script: |
-            cd "$RUNNER_TEMP/llama.cpp/examples/llama.android"
-            set +e
-            ./gradlew --no-daemon clean > /dev/null 2>&1
-            CLEAN_RESULT=$?
-            RESULT=$CLEAN_RESULT
-            if [ "$CLEAN_RESULT" -eq 0 ]; then
-              mkdir -p app/build/bozer-results
-              adb logcat -c
-              ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest > app/build/bozer-results/instrumented-tests.log 2>&1
-              RESULT=$?
-            fi
-            mkdir -p app/build/bozer-results
-            APK="app/build/outputs/apk/debug/app-debug.apk"
-            if [ -s "$APK" ]; then
-              sha256sum "$APK" | tee app/build/bozer-apk.sha256
-            fi
-            adb shell am start -n com.bozer.ai/com.example.llama.MainActivity >/dev/null 2>&1 || true
-            sleep 8
-            PID="$(adb shell pidof com.bozer.ai | tr -d '\\r')"
-            if [ -z "$PID" ] && [ "$RESULT" -eq 0 ]; then
-              echo "BOZER main activity did not remain running." >> app/build/bozer-results/instrumented-tests.log
-              RESULT=1
-            fi
-            adb logcat -d -v time -s BOZER_E2E:I BOZER_PERF:I BOZER_BRAIN:I BOZER_CHAT:E AndroidRuntime:E > app/build/bozer-results/logcat.txt || true
-            if grep -Eq 'FATAL EXCEPTION|E/AndroidRuntime|Process: com[.]bozer[.]ai' app/build/bozer-results/logcat.txt && [ "$RESULT" -eq 0 ]; then
-              RESULT=1
-            fi
-            adb exec-out screencap -p > app/build/bozer-results/screenshot.png 2>/dev/null || true
-            exit "$RESULT"
+            bash scripts/run_emulator_validation.sh "$RUNNER_TEMP/llama.cpp/examples/llama.android"
       - name: Upload Android validation reports and logs
         if: always()
         uses: actions/upload-artifact@v4
