@@ -63,11 +63,11 @@ La première version est raccordée au chat BOZER et à l'écran AGENT. Le class
 - [x] Le parcours local ne dépend pas d'un abonnement ou d'une API payante.
 
 ### Travail restant avant la promesse complète
-- [ ] Utiliser le cerveau local pour générer/adapter un plan structuré, puis valider ce plan avant de l'exécuter.
+- [x] Demander au cerveau local un plan adapté lorsque le modèle est chargé en mode Automatique/Hors ligne ; ne jamais appeler le cerveau distant pour cette fonction gratuite et utiliser un plan local de secours en cas d'indisponibilité.
 - [ ] Connecter réellement les outils DOCUMENTS, BUSINESS, RESEARCH et les actions Android au registre de missions avec leurs contrats et leurs preuves.
 - [ ] Détecter les erreurs d'outil, proposer des alternatives et reprendre sans répéter les effets déjà réalisés.
 - [ ] Afficher un rapport final unifié et différencier clairement les livrables, les actions accomplies et les décisions en attente.
 - [ ] Ajouter les tests pour classification, reprises, approbations, erreurs, absence de duplication et limites hors ligne; exécuter les tests et la compilation pendant l'étape finale.
 
 ### Limites actuelles
-Le plan initial est généré par des règles locales déterministes, pas par un agent LLM autonome. La V1 exécute la préparation et la vérification d'un dossier de mission local. Elle ne prétend pas réaliser automatiquement toutes les actions métier du plan. Aucun service payant ou réseau n'est nécessaire pour ce parcours de base. Aucun build, test ou essai sur téléphone n'a été exécuté.
+Le plan initial provient du cerveau local lorsqu'il est disponible en mode Automatique/Hors ligne, sinon de règles locales déterministes. Le texte généré est un conseil structuré, pas une liste d'instructions exécutable par elle-même. La V1 exécute la préparation et la vérification d'un dossier de mission local. Elle ne prétend pas réaliser automatiquement toutes les actions métier du plan. Aucun service payant ou réseau n'est nécessaire pour ce parcours de base. Aucun build, test ou essai sur téléphone n'a été exécuté.
