@@ -1,0 +1,126 @@
+name: BOZER Android validation
+
+on:
+  push:
+    branches: [main, integrate-full-bozer-main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bozer-android-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Python core tests
+        run: python -m unittest discover -s tests -v
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install pinned Android native toolchain
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Cache embedded model and voice assets
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets
+          key: bozer-assets-qwen-1.5b-dd26da440ef0330c47919d1ecae0966d24022222-supertonic-cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4-v2
+      - name: Cache Sherpa-ONNX Android AAR
+        uses: actions/cache@v4
+        with:
+          path: app/libs/sherpa-onnx-2.0.3.aar
+          key: bozer-sherpa-onnx-2.0.3-4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50
+      - name: Download and verify Sherpa-ONNX Android AAR
+        run: |
+          mkdir -p app/libs
+          AAR="app/libs/sherpa-onnx-2.0.3.aar"
+          if [ ! -s "$AAR" ]; then
+            curl --fail --location --retry 5 --retry-delay 3 \
+              "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar" \
+              --output "$AAR"
+          fi
+          echo "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50  $AAR" | sha256sum --check
+          test "$(stat -c%s "$AAR")" = "52411426"
+          unzip -l "$AAR" | grep -qE 'classes.jar'
+          unzip -l "$AAR" | grep -qE 'jni/arm64-v8a/.*\.so'
+          unzip -l "$AAR" | grep -qE 'jni/x86_64/.*\.so'
+
+      - name: Prepare and verify embedded brain and voice
+        run: bash scripts/prepare_bundled_model.sh app/src/main/assets
+
+      - name: Run JVM tests and build APK
+        run: gradle :app:assembleDebug testDebugUnitTest --no-daemon
+
+      - name: Verify APK, ABIs, embedded assets, signature and SHA-256
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep -qE 'assets/bozer-model.gguf'
+          unzip -l "$APK" | grep -qE 'assets/bozer-model.sha256'
+          unzip -l "$APK" | grep -qE 'assets/BOZER_MODEL_LICENSE.txt'
+          unzip -l "$APK" | grep -qE 'assets/bozer-voice/vocoder.int8.onnx'
+          unzip -l "$APK" | grep -qE 'assets/bozer-voice/OPENRAIL-M-LICENSE.txt'
+          unzip -l "$APK" | grep -qE 'lib/arm64-v8a/libbozer_llama.so'
+          unzip -l "$APK" | grep -qE 'lib/x86_64/libbozer_llama.so'
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          sha256sum "$APK" | tee app/build/bozer-apk.sha256
+          ls -lh "$APK"
+
+      - name: Run real model, actions, memory, search, voice and restart tests on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 6144M
+          cores: 4
+          emulator-boot-timeout: 900
+          disable-linux-hw-accel: false
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -memory 6144 -cores 4
+          script: bash .github/scripts/run_emulator_validation.sh
+
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-android-validation
+          path: |
+            app/build/bozer-results/**
+            app/build/reports/**
+            app/build/outputs/androidTest-results/**
+            app/build/bozer-apk.sha256
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload installable BOZER APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bozer-apk-with-embedded-brain
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
