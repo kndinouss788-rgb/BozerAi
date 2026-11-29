@@ -259,7 +259,7 @@ class BozerOrchestrator(
             }
             is BozerIntent.SecretaryCompleteTask -> {
                 val allTasks = repository.secretaryTasks()
-                val numericIndex = normalizeSecretaryText(intent.query).toIntOrNull()
+                val numericIndex = secretaryTaskIndex(intent.query)
                 val numberedTask = numericIndex?.takeIf { it in 1..allTasks.size }
                     ?.let { allTasks[it - 1] }
                 if (numericIndex != null) {
@@ -438,7 +438,7 @@ class BozerOrchestrator(
 
     private fun extractSecretaryEdit(text: String): BozerIntent.SecretaryEditTask? {
         val match = Regex(
-            """^(?:renomme|renommer|modifie|modifier|change)\s+(?:la\s+)?tâche\s+(.+?)\s+(?:en|par)\s+(.+)$""",
+            """^(?:renomme|renommer|modifie|modifier|change)\s+(?:la\s+)?(?:tâche|tache)\s+(.+?)\s+(?:en|par)\s+(.+)$""",
             RegexOption.IGNORE_CASE
         ).find(text.trim()) ?: return null
         val oldTitle = match.groupValues[1].trim().trim('"', '«', '»', ':')
@@ -457,13 +457,24 @@ class BozerOrchestrator(
      * Exact title matches win. Fuzzy matches are limited to titles containing
      * the phrase or all meaningful query words; callers must stop on ambiguity.
      */
+    private fun secretaryTaskIndex(query: String): Int? {
+        val normalized = normalizeSecretaryText(query)
+        val numericPart = when {
+            normalized.startsWith("numero ") -> normalized.removePrefix("numero ")
+            normalized.startsWith("no ") -> normalized.removePrefix("no ")
+            normalized.startsWith("n ") -> normalized.removePrefix("n ")
+            else -> normalized
+        }
+        return numericPart.toIntOrNull()
+    }
+
     private fun matchingSecretaryTasks(
         query: String,
         tasks: List<SecretaryTask>
     ): List<SecretaryTask> {
         val normalizedQuery = normalizeSecretaryText(query)
         if (normalizedQuery.isBlank()) return emptyList()
-        val numericIndex = normalizedQuery.toIntOrNull()
+        val numericIndex = secretaryTaskIndex(query)
         if (numericIndex != null) {
             return if (numericIndex in 1..tasks.size) listOf(tasks[numericIndex - 1]) else emptyList()
         }
@@ -494,11 +505,11 @@ class BozerOrchestrator(
     private fun extractSecretaryCompletion(text: String): BozerIntent.SecretaryCompleteTask? {
         val patterns = listOf(
             Regex(
-                """^(?:termine|terminer|coche|marque\s+comme\s+terminée?|marque\s+comme\s+terminee)\s+(?:la\s+)?tâche\s*[:#]?\s*(.+)$""",
+                """^(?:termine|terminer|coche|marque\s+comme\s+terminée?|marque\s+comme\s+terminee)\s+(?:la\s+)?(?:tâche|tache)\s*[:#]?\s*(.+)$""",
                 RegexOption.IGNORE_CASE
             ),
             Regex(
-                """^(?:j'ai\s+terminé|j'ai\s+termine)\s+(?:la\s+)?tâche\s*[:#]?\s*(.+)$""",
+                """^(?:j'ai\s+terminé|j'ai\s+termine)\s+(?:la\s+)?(?:tâche|tache)\s*[:#]?\s*(.+)$""",
                 RegexOption.IGNORE_CASE
             )
         )
@@ -518,7 +529,7 @@ class BozerOrchestrator(
     private fun extractTranslation(text: String): BozerIntent.Translation? {
         val normalized = text.trim()
         val targetFirst = Regex(
-            """^(?:traduis|traduire|translate)(?:\s+(?:ce\s+texte|moi))?\s+(?:en|vers)\s+([\p{L}][\p{L}-]{1,39})\s*[:,-]\s*(.+)$""",
+            """^(?:traduis|traduire|translate)(?:[- ]moi)?(?:\s+ce\s+texte)?\s+(?:en|vers)\s+([\p{L}][\p{L}-]{1,39})\s*[:,-]\s*(.+)$""",
             RegexOption.IGNORE_CASE
         ).find(normalized)
         if (targetFirst != null) {
@@ -530,7 +541,7 @@ class BozerOrchestrator(
         }
 
         val targetLast = Regex(
-            """^(?:traduis|traduire|translate)\s+(.+?)\s+(?:en|vers)\s+([\p{L}][\p{L}-]{1,39})$""",
+            """^(?:traduis|traduire|translate)(?:[- ]moi)?\s+(.+?)\s+(?:en|vers)\s+([\p{L}][\p{L}-]{1,39})[.!?]*$""",
             RegexOption.IGNORE_CASE
         ).find(normalized) ?: return null
         val source = targetLast.groupValues[1].trim()
