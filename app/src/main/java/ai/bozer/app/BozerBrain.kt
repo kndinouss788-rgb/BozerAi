@@ -374,7 +374,7 @@ class BozerOrchestrator(
             value.replaceFirst(explicitMode, "").trimStart(' ', ':', '-', ',')
         } else {
             val match = Regex(
-                """^(?:fais|fait|prépare|prepare|prépare-moi|prepare-moi|organise|construis|crée|cree|lance|planifie|mets\s+en\s+place)\b[\s,:-]*(.+)$""",
+                """^(?:prépare-moi|prepare-moi|fais|fait|prépare|prepare|organise|construis|crée|cree|lance|planifie|mets\s+en\s+place)\b[\s,:-]*(.+)$""",
                 RegexOption.IGNORE_CASE
             ).find(value) ?: return null
             val candidate = match.groupValues[1].trim()
