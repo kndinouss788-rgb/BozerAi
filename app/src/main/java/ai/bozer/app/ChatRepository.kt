@@ -179,7 +179,7 @@ RÈGLES :
             val facts = relevantFacts
             if (facts.isNotEmpty()) {
                 append("Mémoire explicitement autorisée : ")
-                    .append(facts.joinToString("; ") { escapeUntrustedChatMl(it) })
+                    .append(facts.joinToString("; ") { escapeUntrustedChatMl(it.take(MAX_MEMORY_FACT_CHARS)) })
                     .append("\n")
             }
             if (searchResults.isNotEmpty()) {
