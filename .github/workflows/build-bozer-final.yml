@@ -52,8 +52,8 @@ jobs:
           echo "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50  $AAR" | sha256sum --check
           test "$(stat -c%s "$AAR")" = "52411426"
           unzip -l "$AAR" | grep -qE 'classes.jar'
-          unzip -l "$AAR" | grep -qE 'jni/arm64-v8a/.*\\.so'
-          unzip -l "$AAR" | grep -qE 'jni/x86_64/.*\\.so'
+          unzip -l "$AAR" | grep -qE 'jni/arm64-v8a/.*\.so'
+          unzip -l "$AAR" | grep -qE 'jni/x86_64/.*\.so'
 
       - name: Prepare the embedded BOZER brain
         run: |
