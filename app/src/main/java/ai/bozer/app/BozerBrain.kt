@@ -383,7 +383,8 @@ class BozerOrchestrator(
                 "un rappel", "un réveil", "un reveil", "un appel", "une traduction",
                 "la traduction", "une tâche", "une tache"
             )
-            if (avoid.any(candidate.lowercase(Locale.ROOT)::startsWith)) return null
+            val candidateLower = candidate.lowercase(Locale.ROOT)
+            if (avoid.any { candidateLower.startsWith(it) }) return null
             if (candidate.length < 12) return null
             candidate
         }
