@@ -49,7 +49,8 @@ internal fun BozerTerminalSheet(
     onMemory: () -> Unit,
     onDocuments: () -> Unit,
     onBusiness: () -> Unit,
-    onDeveloper: () -> Unit
+    onDeveloper: () -> Unit,
+    onAgent: () -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -151,6 +152,11 @@ internal fun BozerTerminalSheet(
                     onClick = { onCommand("Traduis ce texte en ") }
                 )
                 TerminalCommandRow(
+                    title = "Automatiser",
+                    detail = "Préparer et lancer des missions en plusieurs étapes",
+                    onClick = onAgent
+                )
+                TerminalCommandRow(
                     title = "Développer",
                     detail = "Créer et modifier des fichiers de code",
                     onClick = onDeveloper
@@ -172,7 +178,7 @@ internal fun BozerTerminalSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Recherche, actions Android, SECRETARY, DOCUMENTS, BUSINESS et atelier DEVELOPER disposent d'espaces dédiés. L'exécution autonome de code reste en construction.",
+                "Recherche, actions Android, SECRETARY, DOCUMENTS, BUSINESS, AGENT et DEVELOPER disposent maintenant d'espaces dédiés.",
                 color = TerminalMuted,
                 fontSize = 10.sp,
                 lineHeight = 14.sp
