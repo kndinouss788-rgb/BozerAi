@@ -42,11 +42,11 @@ class BozerToolRegistry {
         BozerToolDefinition("public_search", "Recherche publique multi-sources", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("android_action", "Actions Android de base", BozerToolState.AVAILABLE, true),
         BozerToolDefinition("secretary", "Tâches et rappels locaux", BozerToolState.AVAILABLE, false),
-        BozerToolDefinition("agent_workflows", "Agent multi-étapes", BozerToolState.PLANNED, true),
+        BozerToolDefinition("agent_workflows", "Agent multi-étapes avec exécution contrôlée", BozerToolState.IN_DEVELOPMENT, true),
         BozerToolDefinition("documents", "Extraction de texte PDF/Word et création PDF/DOCX en local", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("business", "Suivi local des recettes, dépenses, bilans et reçus", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("translation", "Traduction spécialisée", BozerToolState.AVAILABLE, false),
-        BozerToolDefinition("developer", "Développement logiciel intégré", BozerToolState.PLANNED, true)
+        BozerToolDefinition("developer", "Atelier local de création et édition de fichiers de code", BozerToolState.AVAILABLE, false)
     )
 
     fun all(): List<BozerToolDefinition> = registered.toList()
