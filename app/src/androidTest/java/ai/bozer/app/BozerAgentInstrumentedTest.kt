@@ -74,6 +74,7 @@ class BozerAgentInstrumentedTest {
             assertEquals(BozerAgentStore.STEP_COMPLETED, preparedSteps[0].status)
             assertEquals(BozerAgentStore.STEP_COMPLETED, preparedSteps[1].status)
             assertEquals(BozerAgentStore.STEP_WAITING_APPROVAL, preparedSteps[2].status)
+            assertTrue(engine.pendingApprovalSummary(missionId)?.contains("Destination : missions/reality-") == true)
             assertTrue(engine.workspaceFiles().isEmpty())
 
             val completed = engine.runUntilPause(missionId, approveCurrent = true)
