@@ -302,15 +302,15 @@ object BozerDocxImporter {
                             when (event) {
                                 org.xmlpull.v1.XmlPullParser.START_TAG -> when (parser.name) {
                                     "t" -> insideText = true
-                                    "tab" -> text.append('\\t')
-                                    "br" -> text.append('\\n')
+                                    "tab" -> text.append('\t')
+                                    "br" -> text.append('\n')
                                 }
                                 org.xmlpull.v1.XmlPullParser.TEXT -> if (insideText) {
                                     text.append(parser.text)
                                 }
                                 org.xmlpull.v1.XmlPullParser.END_TAG -> when (parser.name) {
                                     "t" -> insideText = false
-                                    "p" -> text.append('\\n')
+                                    "p" -> text.append('\n')
                                 }
                             }
                             require(text.length <= MAX_TEXT_CHARS) { "Le texte Word dépasse la limite autorisée." }
