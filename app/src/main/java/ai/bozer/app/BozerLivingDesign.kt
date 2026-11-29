@@ -211,10 +211,10 @@ internal fun BozerLivingOrb(size: Dp, active: Boolean, modifier: Modifier = Modi
             style = Stroke(width = side * 0.012f, cap = StrokeCap.Round)
         )
 
-        val orbitAngle = rotation * (PI / 180f)
+        val orbitAngle = (rotation * PI / 180.0).toFloat()
         val orbitPoint = Offset(
-            center.x + cos(orbitAngle) * outer * 0.95f,
-            center.y + sin(orbitAngle) * outer * 0.95f
+            center.x + (cos(orbitAngle) * outer * 0.95f),
+            center.y + (sin(orbitAngle) * outer * 0.95f)
         )
         drawCircle(Color.White.copy(alpha = 0.96f), radius = side * 0.026f, center = orbitPoint)
         drawCircle(Color(0xFF65AFA0).copy(alpha = 0.52f), radius = side * 0.010f, center = orbitPoint)
