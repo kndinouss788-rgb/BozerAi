@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -65,13 +67,13 @@ import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.sin
 
-private val BozerInk = Color(0xFF202A2F)
-private val BozerMuted = Color(0xFF7B898F)
-private val BozerPearl = Color(0xFFF6F8F9)
-private val BozerSilver = Color(0xFFE8EEF0)
-private val BozerLine = Color(0xFFDCE4E7)
-private val BozerAccent = Color(0xFF84969E)
-private val BozerWhite = Color(0xFFFEFFFF)
+private val BozerInk = Color(0xFF1C3035)
+private val BozerMuted = Color(0xFF71858A)
+private val BozerPearl = Color(0xFFF4F7F4)
+private val BozerSilver = Color(0xFFE1EEE9)
+private val BozerLine = Color(0xFFD8E5E0)
+private val BozerAccent = Color(0xFF4E9186)
+private val BozerWhite = Color(0xFFFFFEFA)
 
 /**
  * Final visual direction for the first public BOZER interface:
@@ -358,13 +360,8 @@ internal fun BozerChatExperience(
         )
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = BozerPearl) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFFFFFFFF), Color(0xFFF7F9FA), Color(0xFFF0F4F5))
-                    )
-                )
-            ) {
+            Box(Modifier.fillMaxSize()) {
+                BozerLivingBackdrop(Modifier.matchParentSize())
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
                     BozerTopBar(
                         showBrand = messages.isEmpty(),
@@ -503,7 +500,15 @@ internal fun BozerChatExperience(
             }
         }
 
-        if (terminalOpen) {
+        AnimatedVisibility(
+            visible = terminalOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerTerminalSheet(
                 onDismiss = { terminalOpen = false },
                 onCommand = { command ->
@@ -539,23 +544,63 @@ internal fun BozerChatExperience(
             )
         }
 
-        if (documentsOpen) {
+        AnimatedVisibility(
+            visible = documentsOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerDocumentsScreen(onClose = { documentsOpen = false })
         }
 
-        if (businessOpen) {
+        AnimatedVisibility(
+            visible = businessOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerBusinessScreen(onClose = { businessOpen = false })
         }
 
-        if (developerOpen) {
+        AnimatedVisibility(
+            visible = developerOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerDeveloperScreen(onClose = { developerOpen = false })
         }
 
-        if (agentOpen) {
+        AnimatedVisibility(
+            visible = agentOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerAgentScreen(engine = agentEngine, onClose = { agentOpen = false })
         }
 
-        if (historyOpen) {
+        AnimatedVisibility(
+            visible = historyOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerConversationHistoryScreen(
                 conversations = conversationRecords,
                 onSearch = { query ->
@@ -600,7 +645,15 @@ internal fun BozerChatExperience(
             )
         }
 
-        if (secretaryOpen) {
+        AnimatedVisibility(
+            visible = secretaryOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerSecretaryScreen(
                 tasks = secretaryTasks,
                 onAdd = { title ->
@@ -672,7 +725,15 @@ internal fun BozerChatExperience(
             )
         }
 
-        if (settingsOpen) {
+        AnimatedVisibility(
+            visible = settingsOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             BozerSettingsScreen(
                 brainMode = brainMode,
                 onBrainModeChange = { brainMode = it },
@@ -848,7 +909,15 @@ internal fun BozerChatExperience(
             )
         }
 
-        if (memoryOpen) {
+        AnimatedVisibility(
+            visible = memoryOpen,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(240)) +
+                androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(240)) +
+                slideInVertically(initialOffsetY = { it / 28 }, animationSpec = androidx.compose.animation.core.tween(260)),
+            exit = androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)) +
+                androidx.compose.animation.scaleOut(targetScale = 0.99f, animationSpec = androidx.compose.animation.core.tween(150))
+        ) {
             AlertDialog(
                 onDismissRequest = { memoryOpen = false },
                 containerColor = BozerWhite,
@@ -1049,7 +1118,7 @@ private fun BozerTopBar(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 11.dp, bottom = 7.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
@@ -1078,19 +1147,46 @@ private fun BozerTopBar(
             }
         }
         Spacer(Modifier.weight(1f))
-        if (showBrand) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                BozerOrb(size = 23.dp, active = false)
-                Text("BOZER", color = BozerInk, fontSize = 17.sp, letterSpacing = 3.1.sp, fontWeight = FontWeight.SemiBold)
+        androidx.compose.animation.AnimatedContent(
+            targetState = showBrand,
+            label = "bozer-brand-transition"
+        ) { brand ->
+            if (brand) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    BozerOrb(size = 30.dp, active = false)
+                    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        Text(
+                            "BOZER",
+                            color = BozerInk,
+                            fontSize = 16.sp,
+                            letterSpacing = 3.2.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "INTELLIGENCE EN MOUVEMENT",
+                            color = BozerMuted,
+                            fontSize = 7.sp,
+                            letterSpacing = 1.15.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Conversation", color = BozerInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("ESPACE VIVANT", color = BozerMuted, fontSize = 7.sp, letterSpacing = 1.4.sp)
+                }
             }
-        } else {
-            Text("Conversation", color = BozerMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.weight(1f))
         BozerRoundButton(
             kind = if (voiceEnabled) "sound" else "mute",
             active = voiceEnabled,
-            onClick = onVoiceToggle
+            onClick = onVoiceToggle,
+            modifier = Modifier.testTag("bozer_voice_toggle")
         )
     }
 }
@@ -1098,32 +1194,56 @@ private fun BozerTopBar(
 @Composable
 private fun BozerWelcome() {
     Column(
-        modifier = Modifier.fillMaxSize().padding(bottom = 28.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        BozerOrb(size = 132.dp, active = false)
-        Spacer(Modifier.height(17.dp))
         Text(
-            "Je suis là.",
+            "UN NOUVEAU TYPE DE PRÉSENCE",
+            color = Color(0xFF698F87),
+            fontSize = 9.sp,
+            letterSpacing = 2.15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(18.dp))
+        BozerOrb(size = 184.dp, active = false)
+        Spacer(Modifier.height(20.dp))
+        Text(
+            "L'intention\nprend vie.",
             modifier = Modifier.testTag("bozer_welcome"),
             color = BozerInk,
-            fontSize = 29.sp,
-            lineHeight = 36.sp,
-            fontWeight = FontWeight.Medium
+            fontSize = 34.sp,
+            lineHeight = 39.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(9.dp))
         Text(
-            "Dis-moi ce que tu veux faire.",
+            "Une idée, une question, une mission.\nCommence simplement.",
             color = BozerMuted,
-            fontSize = 14.sp
+            fontSize = 13.sp,
+            lineHeight = 20.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Chaque intention peut devenir une action.",
-            color = Color(0xFFA1ADB1),
-            fontSize = 11.sp
-        )
+        Spacer(Modifier.height(22.dp))
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.64f))
+                .border(1.dp, Color.White.copy(alpha = 0.92f), RoundedCornerShape(50))
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFF62A99A)))
+            Text(
+                "COMPRENDRE  ·  CRÉER  ·  AGIR",
+                color = Color(0xFF637D7A),
+                fontSize = 8.sp,
+                letterSpacing = 1.15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
     }
 }
 
@@ -1143,8 +1263,9 @@ private fun BozerMessage(
             if (start >= 0 && end > start) {
                 addStyle(
                     androidx.compose.ui.text.SpanStyle(
-                        background = Color(0xFFE6ECEF),
-                        fontWeight = FontWeight.Medium
+                        background = Color(0xFFBFE6D8),
+                        color = Color(0xFF183B38),
+                        fontWeight = FontWeight.SemiBold
                     ),
                     start,
                     end
@@ -1154,10 +1275,17 @@ private fun BozerMessage(
     }
     AnimatedVisibility(
         visible = true,
-        enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(230)) +
+        enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(360)) +
             slideInVertically(
-                initialOffsetY = { it / 10 },
-                animationSpec = androidx.compose.animation.core.tween(230)
+                initialOffsetY = { it / 14 },
+                animationSpec = androidx.compose.animation.core.spring(
+                    dampingRatio = 0.78f,
+                    stiffness = 360f
+                )
+            ) +
+            androidx.compose.animation.scaleIn(
+                initialScale = 0.985f,
+                animationSpec = androidx.compose.animation.core.tween(300)
             )
     ) {
         Row(
@@ -1166,20 +1294,48 @@ private fun BozerMessage(
             verticalAlignment = Alignment.Bottom
         ) {
             if (!isUser) {
-                BozerOrb(size = 25.dp, active = speaking)
+                BozerOrb(size = 29.dp, active = speaking)
                 Spacer(Modifier.width(10.dp))
             }
             Box(
                 modifier = Modifier.widthIn(max = 318.dp)
                     .then(
-                        if (isUser) Modifier
-                            .background(Color(0xFFE9EEF0).copy(alpha = 0.92f), RoundedCornerShape(22.dp))
-                            .border(1.dp, Color(0xFFDDE5E8), RoundedCornerShape(22.dp))
-                        else Modifier
+                        if (isUser) {
+                            Modifier
+                                .shadow(8.dp, RoundedCornerShape(23.dp, 23.dp, 7.dp, 23.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color(0xFF234A4A), Color(0xFF315F5A), Color(0xFF3A6565))
+                                    ),
+                                    RoundedCornerShape(23.dp, 23.dp, 7.dp, 23.dp)
+                                )
+                                .border(
+                                    1.dp,
+                                    Color.White.copy(alpha = 0.30f),
+                                    RoundedCornerShape(23.dp, 23.dp, 7.dp, 23.dp)
+                                )
+                        } else {
+                            Modifier
+                                .background(
+                                    if (speaking) Color.White.copy(alpha = 0.78f)
+                                    else Color.White.copy(alpha = 0.42f),
+                                    RoundedCornerShape(8.dp, 22.dp, 22.dp, 22.dp)
+                                )
+                                .border(
+                                    1.dp,
+                                    Color.White.copy(alpha = if (speaking) 0.98f else 0.64f),
+                                    RoundedCornerShape(8.dp, 22.dp, 22.dp, 22.dp)
+                                )
+                        }
                     )
-                    .padding(horizontal = if (isUser) 15.dp else 0.dp, vertical = if (isUser) 12.dp else 2.dp)
+                    .padding(horizontal = 16.dp, vertical = 13.dp)
             ) {
-                Text(styledMessage, color = BozerInk, fontSize = 15.sp, lineHeight = 22.sp)
+                Text(
+                    styledMessage,
+                    color = if (isUser) Color.White else BozerInk,
+                    fontSize = 15.sp,
+                    lineHeight = 23.sp
+                )
             }
         }
     }
@@ -1201,14 +1357,36 @@ private fun BozerComposer(
     onPhone: () -> Unit,
     onAlarm: () -> Unit
 ) {
+    val motion = rememberInfiniteTransition(label = "composer-light")
+    val glow by motion.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 0.28f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3200),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "composer-glow"
+    )
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 13.dp)
-            .shadow(12.dp, RoundedCornerShape(29.dp))
+        modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 14.dp)
+            .shadow(15.dp, RoundedCornerShape(30.dp))
             .background(
-                Brush.linearGradient(listOf(Color.White, Color(0xFFF9FBFC), Color(0xFFF0F4F5))),
-                RoundedCornerShape(29.dp)
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.97f),
+                        Color(0xFFF8FCF9),
+                        Color(0xFFEDF5F1).copy(alpha = 0.96f)
+                    )
+                ),
+                RoundedCornerShape(30.dp)
             )
-            .border(1.dp, Color(0xFFDDE5E8), RoundedCornerShape(29.dp))
+            .border(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(Color.White, Color(0xFFBFDCD3).copy(alpha = 0.82f + glow), Color.White)
+                ),
+                RoundedCornerShape(30.dp)
+            )
             .padding(horizontal = 7.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1225,33 +1403,47 @@ private fun BozerComposer(
         BasicTextField(
             value = draft,
             onValueChange = onDraftChange,
-            modifier = Modifier.weight(1f).padding(horizontal = 9.dp, vertical = 9.dp).testTag("bozer_input"),
-            textStyle = TextStyle(color = BozerInk, fontSize = 15.sp, lineHeight = 20.sp),
+            modifier = Modifier.weight(1f).padding(horizontal = 9.dp, vertical = 9.dp)
+                .testTag("bozer_input"),
+            textStyle = TextStyle(color = BozerInk, fontSize = 15.sp, lineHeight = 21.sp),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(BozerAccent),
             decorationBox = { inner ->
-                if (draft.isEmpty()) Text("Écris ou parle à BOZER…", color = Color(0xFF9AA6AB), fontSize = 14.sp)
+                if (draft.isEmpty()) {
+                    Text("Une idée ? Dépose-la ici…", color = Color(0xFF90A29D), fontSize = 13.sp)
+                }
                 inner()
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { if (!sending) onSend() }),
             maxLines = 4
         )
-        BozerRoundButton(kind = "mic", onClick = onMic, compact = true, modifier = Modifier.testTag("bozer_mic"))
+        BozerRoundButton(
+            kind = "mic",
+            onClick = onMic,
+            compact = true,
+            modifier = Modifier.testTag("bozer_mic")
+        )
         Spacer(Modifier.width(5.dp))
         Box(
-            modifier = Modifier.size(43.dp)
-                .shadow(if (draft.isNotBlank() && !sending) 5.dp else 0.dp, CircleShape)
+            modifier = Modifier.size(44.dp)
+                .shadow(if (draft.isNotBlank() && !sending) 8.dp else 0.dp, CircleShape)
                 .background(
-                    if (draft.isNotBlank() && !sending) Brush.linearGradient(listOf(Color(0xFF5E7078), Color(0xFF34434A)))
-                    else Brush.linearGradient(listOf(Color(0xFFE9EEF0), Color(0xFFE3E9EB))),
+                    if (draft.isNotBlank() && !sending) {
+                        Brush.linearGradient(listOf(Color(0xFF4D9184), Color(0xFF244D4C)))
+                    } else {
+                        Brush.linearGradient(listOf(Color(0xFFE7EFEB), Color(0xFFDDE8E2)))
+                    },
                     CircleShape
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.88f), CircleShape)
                 .clickable(enabled = draft.isNotBlank() && !sending, onClick = onSend)
                 .testTag("bozer_send"),
             contentAlignment = Alignment.Center
         ) {
-            QuickActionGlyph("send", if (draft.isNotBlank() && !sending) Color.White else Color(0xFF9BA8AD))
+            QuickActionGlyph(
+                "send",
+                if (draft.isNotBlank() && !sending) Color.White else Color(0xFF91A49D)
+            )
         }
     }
 }
@@ -1264,74 +1456,29 @@ private fun BozerRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val buttonSize = if (compact) 39.dp else 43.dp
+    val buttonSize = if (compact) 40.dp else 44.dp
     Box(
         modifier = modifier.size(buttonSize)
-            .shadow(if (active) 3.dp else 2.dp, CircleShape)
-            .background(Color.White.copy(alpha = 0.84f), CircleShape)
-            .border(1.dp, Color(0xFFE1E8EA), CircleShape)
+            .shadow(if (active) 5.dp else 3.dp, CircleShape)
+            .background(
+                Brush.linearGradient(
+                    if (active) listOf(Color.White, Color(0xFFE1F1EA))
+                    else listOf(Color.White, Color(0xFFF0F5F1))
+                ),
+                CircleShape
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.96f), CircleShape)
             .clip(CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        QuickActionGlyph(kind, if (active) Color(0xFF53666E) else Color(0xFF7C8B91))
+        QuickActionGlyph(kind, if (active) Color(0xFF397D70) else Color(0xFF718982))
     }
 }
 
 @Composable
 private fun BozerOrb(size: androidx.compose.ui.unit.Dp, active: Boolean) {
-    // Only the live "thinking" orb animates. Message/header orbs remain static
-    // so a long conversation does not keep dozens of perpetual animations alive.
-    val phase = if (active) {
-        val transition = rememberInfiniteTransition(label = "bozer-pearl-orb")
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(2200),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "orb-drift"
-        ).value
-    } else {
-        0f
-    }
-    Canvas(Modifier.size(size)) {
-        val side = this.size.minDimension
-        val center = Offset(this.size.width / 2f, this.size.height / 2f)
-        val pulse = sin(phase * PI.toFloat())
-        val radius = side * (0.43f + pulse * 0.012f)
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color.White, Color(0xFFE8EEF0), Color(0xFFC7D2D6).copy(alpha = 0.56f), Color.Transparent),
-                center = center,
-                radius = side * 0.54f
-            ),
-            radius = side * 0.52f,
-            center = center
-        )
-        drawCircle(
-            brush = Brush.linearGradient(
-                colors = listOf(Color.White, Color(0xFFE2E9EC), Color(0xFFF9FBFC)),
-                start = Offset(side * 0.20f, side * 0.12f),
-                end = Offset(side * 0.78f, side * 0.86f)
-            ),
-            radius = radius,
-            center = center
-        )
-        drawCircle(Color.White.copy(alpha = 0.94f), radius, center, style = Stroke(width = side * 0.009f))
-        drawCircle(Color(0xFFB7C4C9).copy(alpha = 0.48f), radius * 0.74f, center, style = Stroke(width = side * 0.006f))
-        drawArc(
-            color = Color.White.copy(alpha = 0.88f),
-            startAngle = 205f + phase * 34f,
-            sweepAngle = 116f,
-            useCenter = false,
-            topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
-            size = Size(radius * 1.76f, radius * 1.76f),
-            style = Stroke(width = side * 0.018f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        )
-        drawCircle(Color.White.copy(alpha = 0.9f), side * 0.018f, Offset(center.x + side * 0.20f, center.y - side * 0.20f))
-    }
+    BozerLivingOrb(size = size, active = active)
 }
 
 @Composable
@@ -1341,6 +1488,11 @@ private fun QuickActionGlyph(kind: String, color: Color) {
         val h = size.height
         val line = 1.65.dp.toPx()
         when (kind) {
+            "menu" -> {
+                drawLine(color, Offset(w * 0.14f, h * 0.28f), Offset(w * 0.86f, h * 0.28f), line)
+                drawLine(color, Offset(w * 0.14f, h * 0.50f), Offset(w * 0.86f, h * 0.50f), line)
+                drawLine(color, Offset(w * 0.14f, h * 0.72f), Offset(w * 0.86f, h * 0.72f), line)
+            }
             "settings" -> {
                 drawLine(color, Offset(w * 0.18f, h * 0.27f), Offset(w * 0.82f, h * 0.27f), line)
                 drawLine(color, Offset(w * 0.18f, h * 0.50f), Offset(w * 0.72f, h * 0.50f), line)
