@@ -184,12 +184,12 @@ RÈGLES :
             }
             if (searchResults.isNotEmpty()) {
                 append("Résultats EYE_SEARCH réellement récupérés :\n")
-                searchResults.forEach { result ->
-                    append("- ").append(escapeUntrustedChatMl(result.title))
-                        .append(" | source=").append(escapeUntrustedChatMl(result.source))
-                        .append(" | date=").append(escapeUntrustedChatMl(result.publishedAt ?: "date non fournie"))
-                        .append(" | ").append(escapeUntrustedChatMl(result.url))
-                        .append(" | ").append(escapeUntrustedChatMl(result.snippet)).append("\n")
+                searchResults.take(MAX_PROMPT_SEARCH_RESULTS).forEach { result ->
+                    append("- ").append(escapeUntrustedChatMl(result.title.take(MAX_SEARCH_TITLE_CHARS)))
+                        .append(" | source=").append(escapeUntrustedChatMl(result.source.take(80)))
+                        .append(" | date=").append(escapeUntrustedChatMl((result.publishedAt ?: "date non fournie").take(40)))
+                        .append(" | ").append(escapeUntrustedChatMl(result.url.take(MAX_SEARCH_URL_CHARS)))
+                        .append(" | ").append(escapeUntrustedChatMl(result.snippet.take(MAX_SEARCH_SNIPPET_CHARS))).append("\n")
                 }
             }
         }
@@ -208,11 +208,11 @@ RÈGLES :
             if (searchResults.isEmpty()) answer else buildString {
                 append(answer)
                 append("\n\nSources consultées :\n")
-                searchResults.forEachIndexed { index, result ->
-                    append(index + 1).append(". ").append(result.title)
-                        .append(" — ").append(result.source)
-                    result.publishedAt?.let { append(" — ").append(it) }
-                    append(" — ").append(result.url).append('\n')
+                searchResults.take(MAX_PROMPT_SEARCH_RESULTS).forEachIndexed { index, result ->
+                    append(index + 1).append(". ").append(result.title.take(MAX_SEARCH_TITLE_CHARS))
+                        .append(" — ").append(result.source.take(80))
+                    result.publishedAt?.let { append(" — ").append(it.take(40)) }
+                    append(" — ").append(result.url.take(MAX_SEARCH_URL_CHARS)).append('\n')
                 }
             }
         } catch (error: Exception) {
