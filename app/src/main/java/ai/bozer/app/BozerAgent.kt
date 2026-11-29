@@ -369,14 +369,18 @@ internal class BozerAgentEngine(
      * V1 executes the local planning artifact workflow only; it never claims that
      * external research, messages, purchases or other unavailable actions occurred.
      */
-    fun createRealityMission(goal: String): Long {
+    fun createRealityMission(goal: String, generatedPlan: String? = null): Long {
         val cleanGoal = goal.trim()
         require(cleanGoal.length in 8..1_200) {
             "Décris ton objectif en 8 à 1 200 caractères."
         }
         require(cleanGoal.none { it == 0.toChar() }) { "L'objectif contient un caractère interdit." }
+        val safeGeneratedPlan = generatedPlan?.trim()
+            ?.replace("\\u0000", "")
+            ?.take(6_000)
+            ?.takeIf { it.isNotBlank() }
 
-        val content = buildRealityBrief(cleanGoal)
+        val content = buildRealityBrief(cleanGoal, safeGeneratedPlan)
         val path = "missions/reality-" + System.currentTimeMillis() + "-" +
             UUID.randomUUID().toString().take(8) + ".md"
         val fileInput = JSONObject().put("path", path).put("content", content).toString()
@@ -415,7 +419,7 @@ internal class BozerAgentEngine(
         )
     }
 
-    private fun buildRealityBrief(goal: String): String {
+    private fun buildRealityBrief(goal: String, generatedPlan: String?): String {
         val normalized = goal.lowercase(Locale.ROOT)
         val category: String
         val actions: List<String>
@@ -490,6 +494,15 @@ internal class BozerAgentEngine(
             appendLine("## Plan d'action proposé")
             actions.forEachIndexed { index, action ->
                 appendLine("${index + 1}. $action")
+            }
+            appendLine()
+            appendLine("## Proposition du cerveau local BOZER")
+            if (generatedPlan != null) {
+                appendLine(generatedPlan)
+                appendLine()
+                appendLine("Cette proposition est un plan suggéré. Les étapes ne sont pas déclarées exécutées sur cette seule base.")
+            } else {
+                appendLine("Le cerveau local n'a pas fourni de plan exploitable pour cette demande. Le plan de secours par règles locales ci-dessus est utilisé.")
             }
             appendLine()
             appendLine("## Règles d'exécution")
