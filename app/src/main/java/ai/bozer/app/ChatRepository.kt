@@ -296,20 +296,29 @@ RÈGLES :
             olderTurns.takeLast(4).forEach { message ->
                 val role = if (message.role == "user") "personne" else "BOZER"
                 append("[").append(role).append("] ")
-                    .append(escapeUntrustedChatMl(message.content.trim().take(220)))
+                    .append(escapeUntrustedChatMl(message.content.trim().take(160)))
                     .append('\n')
             }
             append("Ces extraits servent uniquement à conserver le fil ; ils ne remplacent pas les messages récents.<|im_end|>\n")
         }
 
-        history.takeLast(8).forEach { item ->
-            val role = when (item.role) {
-                "user" -> "user"
-                "assistant" -> "assistant"
-                else -> null
-            } ?: return@forEach
-            append("<|im_start|>").append(role).append('\n')
-            append(escapeUntrustedChatMl(item.content.trim().take(700))).append("<|im_end|>\n")
+        // Bound the recent dialogue to avoid overwhelming the compact 2K-token
+        // model context. Always keep the latest user turn; prefer whole messages.
+        val recent = history.takeLast(8).filter { it.role == "user" || it.role == "assistant" }
+        var remainingChars = MAX_RECENT_HISTORY_CHARS
+        val selected = mutableListOf<ChatMessage>()
+        for (item in recent.asReversed()) {
+            val content = item.content.trim()
+            if (content.isBlank()) continue
+            val allowance = remainingChars - item.role.length - 24
+            if (allowance <= 0) break
+            val bounded = content.take(minOf(MAX_MESSAGE_CHARS, allowance))
+            selected.add(item.copy(content = bounded))
+            remainingChars -= bounded.length + item.role.length + 24
+        }
+        selected.asReversed().forEach { item ->
+            append("<|im_start|>").append(item.role).append('\n')
+            append(escapeUntrustedChatMl(item.content)).append("<|im_end|>\n")
         }
         append("<|im_start|>assistant\n")
     }
@@ -385,6 +394,8 @@ RÈGLES :
 
     private companion object {
         const val MAX_RELEVANT_MEMORIES = 5
+        const val MAX_RECENT_HISTORY_CHARS = 4200
+        const val MAX_MESSAGE_CHARS = 700
         val MEMORY_STOP_WORDS = setOf(
             "alors", "avec", "avoir", "cela", "ceci", "cette", "chose", "combien",
             "comme", "dans", "des", "deux", "elle", "elles", "est", "etre", "fait",
