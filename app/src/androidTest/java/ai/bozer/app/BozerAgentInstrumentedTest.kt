@@ -64,7 +64,7 @@ class BozerAgentInstrumentedTest {
         try {
             val missionId = engine.createRealityMission(
                 "Préparer le lancement d'une petite entreprise de vente de téléphones",
-                "1. Définir le client cible.\\n2. Préparer le budget.\\n3. Vérifier les fournisseurs."
+                "1. Définir le client cible.\n2. Préparer le budget.\n3. Vérifier les fournisseurs."
             )
 
             val waiting = engine.runUntilPause(missionId)
