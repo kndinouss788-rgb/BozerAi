@@ -5,7 +5,7 @@ Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**60 % de l'implémentation du produit final.**
+**62 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
@@ -16,7 +16,9 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - La commande de fin de tâche est maintenant reliée au stockage SQLite; BOZER confirme la fin uniquement après relecture de l'état enregistré.
 - Ajout du renommage avec « renomme la tâche [ancien titre] en [nouveau titre] », avec résolution de correspondance et relecture après écriture.
 - Si plusieurs tâches correspondent, BOZER affiche les candidates et demande une précision au lieu de modifier une tâche au hasard.
-- Ces commandes gèrent une liste locale; elles ne créent pas de réveil ni de notification à heure donnée.
+- Les tâches peuvent maintenant recevoir un rappel daté depuis l'écran SECRETARY : le planificateur réutilise AlarmManager, la vérification des permissions, le stockage de restauration après redémarrage et une notification affichant le titre de la tâche.
+- Terminer ou supprimer une tâche annule son rappel ; la date d'échéance est conservée dans SQLite tant que la tâche reste active.
+- Les permissions d'alarmes exactes et de notifications sont vérifiées avant d'annoncer la programmation. La saisie vocale des dates relatives reste à réaliser.
 - Aucun téléphone, émulateur, build ou test automatisé n'a été utilisé pendant cette modification.
 
 ### Cerveau et conversation
@@ -73,14 +75,14 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | En développement — reconnaissance Android et TTS avec callbacks de plage | Interruption complète, états visibles, synchronisation effective sur moteurs TTS variés et options vocales |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Sept modules | SECRETARY dispose d'un premier cycle local de tâches : ajout, liste, renommage et fin | Ajouter ensuite les échéances/rappels Android vérifiables, puis construire BUSINESS, AGENT, RESEARCH, DOCUMENTS, TRANSLATOR et DEVELOPER |
+| P5 — Sept modules | SECRETARY dispose d'un cycle de tâches local et de rappels Android datés depuis l'écran | Ajouter l'analyse vocale de dates relatives, puis construire BUSINESS, AGENT, RESEARCH, DOCUMENTS et DEVELOPER |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
 ## Prochaine séquence de construction
 
 1. Consolider le cœur conversationnel local et la continuité multi-tours.
-2. Étendre SECRETARY vers les échéances et rappels Android vérifiables, sans confondre une tâche et une alarme.
+2. Ajouter la compréhension naturelle des dates et heures dans SECRETARY.
 3. Finaliser les états et interruptions vocales.
 4. Terminer la sécurité et le journal des actions Android.
 5. Renforcer la recherche multi-sources et le RAG mémoire.
