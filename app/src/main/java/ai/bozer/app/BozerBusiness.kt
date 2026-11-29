@@ -55,11 +55,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val BusinessInk = Color(0xFF202A2F)
-private val BusinessMuted = Color(0xFF7B898F)
-private val BusinessPearl = Color(0xFFF6F8F9)
-private val BusinessLine = Color(0xFFDCE4E7)
-private val BusinessAccent = Color(0xFF71858D)
+private val BusinessInk = Color(0xFF1C3035)
+private val BusinessMuted = Color(0xFF71858A)
+private val BusinessPearl = Color.Transparent
+private val BusinessLine = Color(0xFFD8E5E0)
+private val BusinessAccent = Color(0xFF4E9186)
 
 data class BozerBusinessEntry(
     val id: Long,
