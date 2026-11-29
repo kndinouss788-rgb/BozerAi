@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,9 +41,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -56,8 +60,11 @@ internal fun BozerSecretaryScreen(
     onAdd: (String) -> Unit,
     onToggle: (SecretaryTask, Boolean) -> Unit,
     onDelete: (SecretaryTask) -> Unit,
+    onSetReminder: (SecretaryTask, Long) -> Unit,
+    onCancelReminder: (SecretaryTask) -> Unit,
     onClose: () -> Unit
 ) {
+    val context = LocalContext.current
     var draft by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<SecretaryTask?>(null) }
     val completed = tasks.count { it.isCompleted }
@@ -177,7 +184,72 @@ internal fun BozerSecretaryScreen(
                                         color = SecretaryMuted,
                                         fontSize = 10.sp
                                     )
+                                    }
+                                    if (task.dueAtMillis != null) {
+                                        Text(
+                                            "Rappel : " + DateFormat.getDateTimeInstance(
+                                                DateFormat.MEDIUM, DateFormat.SHORT, Locale.FRANCE
+                                            ).format(Date(task.dueAtMillis)),
+                                            color = SecretaryAccent,
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = {
+                                            val initial = Calendar.getInstance().apply {
+                                                timeInMillis = task.dueAtMillis
+                                                    ?.takeIf { it > System.currentTimeMillis() }
+                                                    ?: System.currentTimeMillis() + 24L * 60L * 60L * 1000L
+                                            }
+                                            DatePickerDialog(
+                                                context,
+                                                { _, year, month, day ->
+                                                    val selected = Calendar.getInstance().apply {
+                                                        set(year, month, day, 0, 0, 0)
+                                                        set(Calendar.MILLISECOND, 0)
+                                                    }
+                                                    TimePickerDialog(
+                                                        context,
+                                                        { _, hour, minute ->
+                                                            selected.set(Calendar.HOUR_OF_DAY, hour)
+                                                            selected.set(Calendar.MINUTE, minute)
+                                                            val triggerAt = selected.timeInMillis
+                                                            if (triggerAt <= System.currentTimeMillis()) {
+                                                                android.widget.Toast.makeText(
+                                                                    context,
+                                                                    "Choisis une heure située dans le futur.",
+                                                                    android.widget.Toast.LENGTH_SHORT
+                                                                ).show()
+                                                            } else {
+                                                                onSetReminder(task, triggerAt)
+                                                            }
+                                                        },
+                                                        initial.get(Calendar.HOUR_OF_DAY),
+                                                        initial.get(Calendar.MINUTE),
+                                                        true
+                                                    ).show()
+                                                },
+                                                initial.get(Calendar.YEAR),
+                                                initial.get(Calendar.MONTH),
+                                                initial.get(Calendar.DAY_OF_MONTH)
+                                            ).apply {
+                                                datePicker.minDate = System.currentTimeMillis()
+                                            }.show()
+                                        }) {
+                                            Text(
+                                                if (task.dueAtMillis == null) "Ajouter un rappel" else "Modifier",
+                                                color = SecretaryAccent,
+                                                fontSize = 10.sp
+                                            )
+                                        }
+                                        if (task.dueAtMillis != null) {
+                                            TextButton(onClick = { onCancelReminder(task) }) {
+                                                Text("Annuler", color = SecretaryMuted, fontSize = 10.sp)
+                                            }
+                                        }
+                                    }
                                 }
+                                TextButton(onClick = { pendingDelete = task }) {                                }
                                 TextButton(onClick = { pendingDelete = task }) {
                                     Text("Supprimer", color = Color(0xFF8B5555), fontSize = 10.sp)
                                 }
@@ -187,7 +259,7 @@ internal fun BozerSecretaryScreen(
                 }
             }
             Text(
-                "Les alarmes et rappels horaires se programment séparément avec confirmation Android.",
+                "Les rappels utilisent les alarmes Android exactes et peuvent nécessiter les autorisations du téléphone.",
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 color = SecretaryMuted,
                 fontSize = 10.sp
