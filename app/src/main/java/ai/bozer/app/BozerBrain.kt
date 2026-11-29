@@ -1,5 +1,9 @@
 package ai.bozer.app
 
+import android.content.Context
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -10,7 +14,7 @@ sealed interface BozerIntent {
     data class AndroidAction(val action: PhoneAction) : BozerIntent
     data class PublicResearch(val query: String) : BozerIntent
     data class Translation(val targetLanguage: String, val sourceText: String) : BozerIntent
-    data class SecretaryAddTask(val title: String) : BozerIntent
+    data class SecretaryAddTask(val title: String, val dueAtMillis: Long? = null) : BozerIntent
     data class SecretaryCompleteTask(val query: String) : BozerIntent
     data class SecretaryEditTask(val oldTitle: String, val newTitle: String) : BozerIntent
     data object SecretaryListTasks : BozerIntent
@@ -36,7 +40,7 @@ class BozerToolRegistry {
         BozerToolDefinition("memory", "Souvenirs explicites", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("public_search", "Recherche publique multi-sources", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("android_action", "Actions Android de base", BozerToolState.AVAILABLE, true),
-        BozerToolDefinition("secretary", "Liste de tâches locale", BozerToolState.AVAILABLE, false),
+        BozerToolDefinition("secretary", "Tâches et rappels locaux", BozerToolState.AVAILABLE, false),
         BozerToolDefinition("agent_workflows", "Agent multi-étapes", BozerToolState.PLANNED, true),
         BozerToolDefinition("documents", "Documents PDF/DOCX", BozerToolState.PLANNED, false),
         BozerToolDefinition("business", "Business", BozerToolState.PLANNED, false),
@@ -138,7 +142,8 @@ class BozerTaskPlanner {
 class BozerOrchestrator(
     private val repository: ChatRepository,
     val tools: BozerToolRegistry = BozerToolRegistry(),
-    val taskPlanner: BozerTaskPlanner = BozerTaskPlanner()
+    val taskPlanner: BozerTaskPlanner = BozerTaskPlanner(),
+    private val reminderContext: Context? = null
 ) {
     fun classify(text: String): BozerIntent {
         PhoneActionPlanner.parse(text)?.let { return BozerIntent.AndroidAction(it) }
@@ -159,12 +164,61 @@ class BozerOrchestrator(
                 repository.translate(intent.sourceText, intent.targetLanguage)
             is BozerIntent.SecretaryAddTask -> {
                 val id = repository.addSecretaryTask(intent.title)
-                if (id > 0L) {
-                    val saved = repository.secretaryTasks().firstOrNull { it.id == id }
-                    if (saved != null) "C'est noté. J'ai ajouté « ${saved.title} » à ta liste SECRETARY."
-                    else "La tâche a reçu l'identifiant $id, mais je n'ai pas pu la relire. Vérifie la liste SECRETARY."
-                } else {
+                if (id <= 0L) {
                     "Je n'ai pas pu enregistrer cette tâche. Le titre est vide ou le stockage a refusé l'écriture."
+                } else {
+                    val saved = repository.secretaryTasks().firstOrNull { it.id == id }
+                    if (saved == null) {
+                        "La tâche a été enregistrée avec l'identifiant $id, mais je n'ai pas pu la relire."
+                    } else if (intent.dueAtMillis == null) {
+                        "C'est noté. J'ai ajouté « ${saved.title} » à ta liste SECRETARY."
+                    } else {
+                        val context = reminderContext
+                        if (context == null) {
+                            "J'ai ajouté « ${saved.title} » à SECRETARY, mais le rappel Android n'a pas été programmé car le service de rappel n'est pas disponible."
+                        } else {
+                            when (val outcome = BozerAlarmScheduler.scheduleSecretaryReminder(
+                                context, saved, intent.dueAtMillis
+                            )) {
+                                else -> when (outcome.state) {
+                                    AlarmScheduleState.SCHEDULED -> {
+                                        val persisted = repository.updateSecretaryTaskDueAt(
+                                            saved.id, intent.dueAtMillis
+                                        )
+                                        if (persisted) {
+                                            val whenText = Instant.ofEpochMilli(intent.dueAtMillis)
+                                                .atZone(ZoneId.systemDefault())
+                                                .toLocalDateTime()
+                                                .format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm", Locale.FRANCE))
+                                            repository.recordAction(
+                                                ActionLogEntry(
+                                                    actionType = "SECRETARY_RAPPEL",
+                                                    summary = "Rappel programmé pour une tâche SECRETARY",
+                                                    status = "PROGRAMMÉ",
+                                                    detail = "Rappel programmé pour « ${saved.title} » le $whenText.",
+                                                    createdAt = System.currentTimeMillis()
+                                                )
+                                            )
+                                            "C'est noté. J'ai ajouté « ${saved.title} » et programmé son rappel pour le $whenText."
+                                        } else {
+                                            BozerAlarmScheduler.cancelSecretaryReminder(context, saved.id)
+                                            "La tâche est ajoutée, mais je n'ai pas pu enregistrer son échéance. Le rappel a été annulé."
+                                        }
+                                    }
+                                    AlarmScheduleState.NEED_EXACT_ALARM_PERMISSION -> {
+                                        try { BozerAlarmScheduler.openExactAlarmSettings(context) } catch (_: Exception) { }
+                                        "La tâche est ajoutée, mais Android doit autoriser les alarmes exactes. Active cette autorisation puis ajoute le rappel depuis SECRETARY."
+                                    }
+                                    AlarmScheduleState.NEED_NOTIFICATION_PERMISSION -> {
+                                        try { BozerAlarmScheduler.openNotificationSettings(context) } catch (_: Exception) { }
+                                        "La tâche est ajoutée, mais Android doit autoriser les notifications BOZER. Active-les puis ajoute le rappel depuis SECRETARY."
+                                    }
+                                    AlarmScheduleState.FAILED ->
+                                        "La tâche est ajoutée, mais le rappel n'a pas été programmé : ${outcome.message}"
+                                }
+                            }
+                        }
+                    }
                 }
             }
             is BozerIntent.SecretaryCompleteTask -> {
@@ -258,20 +312,76 @@ class BozerOrchestrator(
     }
 
     private fun extractSecretaryTask(text: String): BozerIntent.SecretaryAddTask? {
-        val normalized = text.trim()
-        val patterns = listOf(
+        val normalized = text.trim().trimEnd('.', '!', '?')
+        val dayPattern = """(demain|aujourd'hui|aujourd hui|ce soir|ce matin)"""
+        val timePattern = """(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{1,2}))?"""
+
+        // Natural reminder order: "rappelle-moi demain à 18 h de faire X".
+        val dayBeforeTask = Regex(
+            """^(?:rappelle[- ]moi|n'oublie pas|ne pas oublier)\\s+(?:de\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern\\s+(?:de\\s+)?(.+)$""",
+            RegexOption.IGNORE_CASE
+        ).find(normalized)
+        if (dayBeforeTask != null) {
+            val title = dayBeforeTask.groupValues[5].trim()
+            val dueAt = resolveSecretaryDeadline(
+                dayBeforeTask.groupValues[1],
+                dayBeforeTask.groupValues[2],
+                dayBeforeTask.groupValues[3]
+            )
+            return buildSecretaryTask(title, dueAt)
+        }
+
+        // Natural reminder order: "rappelle-moi de faire X demain à 18 h".
+        val dayAfterTaskPatterns = listOf(
             Regex(
-                """^(?:ajoute|ajouter|note|inscris)\s+(?:à\s+ma\s+liste|une\s+tâche|une\s+tache|comme\s+tâche)\s*[:,-]?\s*(.+)$""",
+                """^(?:rappelle[- ]moi\\s+de|n'oublie pas\\s+de|ne pas oublier\\s+de|je dois)\\s+(.+?)\\s+(?:pour\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern$""",
                 RegexOption.IGNORE_CASE
             ),
             Regex(
-                """^(?:rappelle[- ]moi\s+de|n'oublie\s+pas\s+de|ne\s+pas\s+oublier\s+de|je\s+dois)\s+(.+)$""",
+                """^(?:ajoute|ajouter|note|inscris)\\s+(?:à\\s+ma\\s+liste|une\\s+tâche|une\\s+tache|comme\\s+tâche)\\s*[:,-]?\\s*(.+?)\\s+(?:pour\\s+)?$dayPattern\\s+(?:à|a)\\s*$timePattern$""",
+                RegexOption.IGNORE_CASE
+            )
+        )
+        for (pattern in dayAfterTaskPatterns) {
+            val match = pattern.find(normalized) ?: continue
+            val title = match.groupValues[1].trim()
+            val dueAt = resolveSecretaryDeadline(
+                match.groupValues[2],
+                match.groupValues[3],
+                match.groupValues[4]
+            )
+            return buildSecretaryTask(title, dueAt)
+        }
+
+        val patterns = listOf(
+            Regex(
+                """^(?:ajoute|ajouter|note|inscris)\\s+(?:à\\s+ma\\s+liste|une\\s+tâche|une\\s+tache|comme\\s+tâche)\\s*[:,-]?\\s*(.+)$""",
+                RegexOption.IGNORE_CASE
+            ),
+            Regex(
+                """^(?:rappelle[- ]moi\\s+de|n'oublie pas\\s+de|ne pas oublier\\s+de|je dois)\\s+(.+)$""",
                 RegexOption.IGNORE_CASE
             )
         )
         val match = patterns.firstNotNullOfOrNull { it.find(normalized) } ?: return null
-        val title = match.groupValues[1].trim().trimEnd('.', '!', '?')
-        return title.takeIf { it.length in 2..180 }?.let(BozerIntent::SecretaryAddTask)
+        return buildSecretaryTask(match.groupValues[1].trim(), null)
+    }
+
+    private fun resolveSecretaryDeadline(day: String, hourText: String, minuteText: String): Long? {
+        val hour = hourText.toIntOrNull() ?: return null
+        val minute = minuteText.takeIf(String::isNotBlank)?.toIntOrNull() ?: 0
+        if (hour !in 0..23 || minute !in 0..59) return null
+        return try {
+            AlarmTimeParser.resolve(day, hour, minute)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    private fun buildSecretaryTask(title: String, dueAtMillis: Long?): BozerIntent.SecretaryAddTask? {
+        val cleanTitle = title.trim().trimEnd('.', '!', '?')
+        return cleanTitle.takeIf { it.length in 2..180 }
+            ?.let { BozerIntent.SecretaryAddTask(it, dueAtMillis) }
     }
 
     private fun extractSecretaryEdit(text: String): BozerIntent.SecretaryEditTask? {
