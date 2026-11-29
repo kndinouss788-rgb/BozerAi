@@ -45,7 +45,7 @@ import java.io.InputStreamReader
 private val DevInk = Color(0xFF1C3035)
 private val DevMuted = Color(0xFF71858A)
 private val DevLine = Color(0xFFD8E5E0)
-private val DevPearl = Color.Transparent
+private val DevPearl = Color(0xEDFFFEFA)
 
 internal data class BozerDevDraft(val name: String, val content: String)
 
