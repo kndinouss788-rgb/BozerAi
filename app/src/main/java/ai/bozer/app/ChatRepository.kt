@@ -52,6 +52,8 @@ class ChatRepository(
     fun secretaryTasks(limit: Int = 100): List<SecretaryTask> = database.secretaryTasks(limit)
     fun addSecretaryTask(title: String, dueAtMillis: Long? = null): Long =
         database.addSecretaryTask(title, dueAtMillis)
+    fun updateSecretaryTaskTitle(id: Long, title: String): Boolean =
+        database.updateSecretaryTaskTitle(id, title)
     fun setSecretaryTaskCompleted(id: Long, completed: Boolean): Boolean =
         database.setSecretaryTaskCompleted(id, completed)
     fun deleteSecretaryTask(id: Long): Boolean = database.deleteSecretaryTask(id)
