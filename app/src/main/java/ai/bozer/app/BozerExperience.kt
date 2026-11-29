@@ -285,7 +285,26 @@ internal fun BozerChatExperience(
         scope.launch {
             try {
                 val answer = withContext(Dispatchers.IO) {
-                    agentEngine.plugins.replyFor(text) ?: orchestrator.respond(historySnapshot, intent)
+                    if (intent is BozerIntent.RealityMission) {
+                        val missionId = agentEngine.createRealityMission(intent.goal)
+                        val result = agentEngine.runUntilPause(missionId)
+                        buildString {
+                            append("J'ai préparé ta mission Mode Réalité n°")
+                            append(missionId)
+                            append(".\\n")
+                            append(result.message)
+                            if (result.waitingForApproval) {
+                                append("\\n\\nLe plan est prêt à être enregistré dans l'espace BOZER. Je n'ai encore rien écrit : confirme cette étape dans l'écran AGENT.")
+                            } else if (result.status == BozerAgentStore.STATUS_FAILED) {
+                                append("\\nLa mission est conservée dans le journal pour diagnostic et reprise.")
+                            }
+                        }
+                    } else {
+                        agentEngine.plugins.replyFor(text) ?: orchestrator.respond(historySnapshot, intent)
+                    }
+                }
+                if (intent is BozerIntent.RealityMission) {
+                    agentOpen = true
                 }
                 val assistantMessage = ChatMessage(role = "assistant", content = answer)
                 val saved = repository.save(assistantMessage, conversationIdSnapshot)
