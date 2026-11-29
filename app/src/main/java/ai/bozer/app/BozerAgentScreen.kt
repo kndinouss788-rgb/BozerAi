@@ -68,6 +68,7 @@ internal fun BozerAgentScreen(
     var missions by remember { mutableStateOf(emptyList<BozerAgentMission>()) }
     var selectedMissionId by remember { mutableStateOf<Long?>(null) }
     var selectedMission by remember { mutableStateOf<BozerAgentMission?>(null) }
+    var approvalSummary by remember { mutableStateOf("") }
     var steps by remember { mutableStateOf(emptyList<BozerAgentStep>()) }
     var installedPlugins by remember { mutableStateOf(emptyList<BozerPlugin>()) }
     var workspaceFiles by remember { mutableStateOf(emptyList<String>()) }
@@ -88,6 +89,8 @@ internal fun BozerAgentScreen(
         selectedMissionId = selected?.id
         steps = if (selected == null) emptyList()
             else withContext(Dispatchers.IO) { engine.steps(selected.id) }
+        approvalSummary = if (selected == null) ""
+            else withContext(Dispatchers.IO) { engine.pendingApprovalSummary(selected.id).orEmpty() }
         installedPlugins = withContext(Dispatchers.IO) { engine.installedPlugins() }
         workspaceFiles = withContext(Dispatchers.IO) { engine.workspaceFiles() }
     }
@@ -230,6 +233,10 @@ internal fun BozerAgentScreen(
             Text(
                 "Décris le résultat que tu veux obtenir. BOZER prépare une mission persistante, vérifie son plan, puis te demande ton accord avant d'enregistrer le dossier local.",
                 color = AgentMuted, fontSize = 12.sp, lineHeight = 17.sp
+            )
+            Text(
+                "Accès gratuit : le plan et les opérations locales de cette version ne nécessitent ni abonnement ni API payante.",
+                color = Color(0xFF285854), fontSize = 11.sp, lineHeight = 15.sp
             )
             OutlinedTextField(
                 value = realityGoal,
@@ -469,7 +476,11 @@ internal fun BozerAgentScreen(
         AlertDialog(
             onDismissRequest = { approvalDialog = false },
             title = { Text("Autoriser cette action ?") },
-            text = { Text("BOZER va effectuer uniquement l'écriture affichée dans l'étape sélectionnée. Les autres étapes sensibles demanderont leur propre confirmation.") },
+            text = { Text(
+                approvalSummary.ifBlank {
+                    "BOZER effectuera uniquement l'écriture affichée dans l'étape sélectionnée. Les autres étapes sensibles demanderont leur propre confirmation."
+                }
+            ) },
             confirmButton = {
                 TextButton(onClick = {
                     approvalDialog = false
