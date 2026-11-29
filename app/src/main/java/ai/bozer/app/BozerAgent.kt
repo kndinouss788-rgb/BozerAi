@@ -262,7 +262,8 @@ internal class BozerPluginManager(private val pluginDirectory: File) {
     }
 
     private fun normalize(value: String) =
-        value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+        value.trim().trimEnd('.', '!', '?', ',').lowercase(Locale.ROOT)
+            .replace(Regex("\\s+"), " ")
 
     companion object {
         const val SUPPORTED_ADAPTER = "template_reply"
