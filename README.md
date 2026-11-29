@@ -55,7 +55,7 @@ The seven modules are not advertised as complete while their tools and acceptanc
 
 Tasks can be assigned a date and time from the SECRETARY screen. BOZER schedules the reminder through Android's exact alarm manager, stores the due time locally, restores pending alarms after reboot, and displays the task title in the reminder notification. Exact-alarm and notification permissions are checked before reporting success. Completing or deleting a task cancels its pending reminder.
 
-The current date/time picker is explicit; parsing spoken deadline phrases such as "rappelle-moi demain à 18 h" remains future work.
+The SECRETARY intent parser also recognizes explicit relative date-and-time phrases such as "rappelle-moi demain à 18 h de faire X" and schedules them through the same permission-checked Android alarm path. Unsupported or past times do not produce a reminder.
 
 ## Model preparation and packaging
 
