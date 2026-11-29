@@ -38,8 +38,8 @@ private val TerminalAccent = Color(0xFF71858D)
 
 /**
  * Intent launcher for the lower BOZER terminal.
- * Organiser opens the local Secretary task manager. Other shortcuts prepare
- * requests in the main conversation until their full modules are implemented.
+ * SECRETARY, DOCUMENTS and BUSINESS open their local workspaces; remaining
+ * shortcuts prepare a natural-language request in the main conversation.
  */
 @Composable
 internal fun BozerTerminalSheet(
