@@ -46,16 +46,16 @@ The model's French answer quality, first-load time, response latency, RAM use, h
 | Phone actions | Confirmed app launch requests, exact AlarmManager alarms, reboot restoration, dialer/SMS handoff and privacy-conscious action journal | Broader natural-language understanding, scheduled-alarm management and richer result verification |
 | Research | Explicit search via public Bing RSS plus French Wikipedia fallback, bounded responses, provenance, links and dates when supplied | Verify external endpoint reliability, improve extraction/ranking and add official/institutional sources |
 | Terminal and settings | Lower Terminal via + or double-tap; full-screen settings; history, voice, privacy, memory, action journal and diagnostics | Polish adaptive animations, history browsing/search, reduce-effects option and final information architecture |
-| Modules | SECRETARY supports local tasks and Android reminders; DOCUMENTS can create multi-page PDFs locally and save through the Android file picker | Add PDF reading and DOCX import/export, then complete BUSINESS, AGENT, RESEARCH and DEVELOPER |
+| Modules | SECRETARY supports local tasks and Android reminders; DOCUMENTS imports/exports basic DOCX text and creates multi-page PDFs locally | Add PDF text extraction, richer DOCX formatting and complete BUSINESS, AGENT, RESEARCH and DEVELOPER |
 | Visual identity | Pearl/silver Compose surfaces and orb foundation | Finish white liquid-glass treatment, adaptive animations and final information architecture |
 
 The seven modules are not advertised as complete while their tools and acceptance criteria remain unfinished.
 
 ## DOCUMENTS
 
-The DOCUMENTS screen creates a multi-page PDF from a title and text entered by the user. PDF generation is local and the Android Storage Access Framework asks the user where to save the file. BOZER does not request broad file-storage access for this export.
+The DOCUMENTS screen imports plain text paragraphs from a standard DOCX file, lets the user edit the content, and exports either a multi-page PDF or a basic DOCX package. PDF generation and DOCX parsing/creation are local. Android's Storage Access Framework asks the user to select each file; BOZER does not request broad file-storage access.
 
-PDF reading/extraction, DOCX import/export, templates and advanced page layout are not yet implemented.
+PDF text extraction, rich DOCX styles/tables/images, templates and advanced page layout are not yet implemented.
 
 ## SECRETARY reminders
 
