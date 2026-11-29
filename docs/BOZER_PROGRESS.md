@@ -37,7 +37,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Une sortie vide du moteur ne devient plus une réponse assistant vide : BOZER renvoie un message de récupération explicite.
 - Les souvenirs restent sélectionnés par pertinence ; le contexte récent est prioritaire.
 - Tests de régression ajoutés pour le résumé roulant, le filtrage des rôles internes, l'injection ChatML et les sorties vides. Ils n'ont pas été exécutés.
-- Commits clés : c3749b4, abbc868, e7ddc49, f1229c2, a9a93fc et a1860bc.
+- Commits clés : c3749b4, abbc868, e7ddc49, f1229c2, a9a93fc, a1860bc et a654fb3.
 - **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
 
 ### Étape 2 — compréhension et planification des demandes (29 novembre)
@@ -48,7 +48,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Le chemin de sauvegarde refuse également les échéances passées et les titres de tâche hors limites avant d'écrire en SQLite.
 - La fin d'une tâche peut utiliser son numéro dans l'ordre réellement affiché ; une tâche déjà terminée n'entraîne pas la sélection d'une autre tâche. Les correspondances textuelles ambiguës continuent de demander une précision.
 - Tests de régression ajoutés pour les heures invalides, le numéro de tâche, la stabilité de l'ordre affiché et l'étape de confirmation d'une action Android. Ils n'ont pas été exécutés.
-- Commits clés : 7782a19, df8d080, 0b8f73e, 58ff40b, 77d4157, 3a3a929, d69f450 et 02e4860.
+- Commits clés : 7782a19, df8d080, 0b8f73e, 58ff40b, 77d4157, 16b04b8, 3a3a929, d69f450, 02e4860 et 25d88ac.
 - **État : code intégré ; compilation et validation sur appareil restent différées à la phase de validation finale.**
 
 ### Cerveau et conversation
