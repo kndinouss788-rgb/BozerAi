@@ -60,6 +60,23 @@ class ChatRepositoryInstrumentedTest {
     }
 
     @Test
+    fun longMessagesKeepTheConversationPromptBoundedAndPreserveTheLatestRequest() = runBlocking {
+        val turns = buildList {
+            repeat(20) { index ->
+                add(ChatMessage(role = "user", content = "Ancien message $index " + "contexte ".repeat(90)))
+                add(ChatMessage(role = "assistant", content = "Ancienne réponse $index " + "détail ".repeat(90)))
+            }
+            add(ChatMessage(role = "user", content = "MARQUEUR_FINAL — réponds à cette demande précise."))
+        }
+
+        repository.reply(turns)
+
+        val prompt = model.prompts.single()
+        assertTrue("Le prompt local doit rester dans un budget borné.", prompt.length < 6_500)
+        assertTrue("La dernière demande doit être conservée.", prompt.contains("MARQUEUR_FINAL"))
+    }
+
+    @Test
     fun explicitMemoryCanBeExportedAsPortableJson() {
         database.rememberFact("Projet : BOZER")
         database.rememberFact("Langue : français")
