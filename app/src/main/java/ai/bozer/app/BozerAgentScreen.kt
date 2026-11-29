@@ -40,10 +40,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val AgentInk = Color(0xFF202A2F)
-private val AgentMuted = Color(0xFF75848A)
-private val AgentPearl = Color(0xFFF5F8F9)
-private val AgentLine = Color(0xFFDCE4E7)
+private val AgentInk = Color(0xFF1C3035)
+private val AgentMuted = Color(0xFF71858A)
+private val AgentPearl = Color.Transparent
+private val AgentLine = Color(0xFFD8E5E0)
 private val AgentWhite = Color(0xFFFFFFFF)
 
 @Composable
@@ -171,10 +171,14 @@ internal fun BozerAgentScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) {
+                Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    BozerLivingOrb(size = 27.dp, active = false)
+                    Spacer(Modifier.width(9.dp))
+                    Column {
                     Text("BOZER AGENT", color = AgentInk, fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     Text("Missions, outils et plugins locaux", color = AgentMuted, fontSize = 12.sp)
+                    }
                 }
                 TextButton(onClick = onClose) { Text("Fermer", color = AgentMuted) }
             }
@@ -213,7 +217,7 @@ internal fun BozerAgentScreen(
                 onClick = ::prepareFileMission,
                 enabled = !working && filePath.isNotBlank() && fileContent.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = AgentInk)
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF285854))
             ) { Text(if (working) "Mission en cours…" else "Préparer la mission fichier", color = AgentWhite) }
 
             Text("2 · CRÉER UN PLUGIN BOZER", color = AgentInk, fontSize = 12.sp,
