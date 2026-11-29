@@ -19,7 +19,8 @@ import java.time.Instant
 data class StoredBozerAlarm(
     val requestCode: Int,
     val triggerAtMillis: Long,
-    val label: String
+    val label: String,
+    val secretaryTaskId: Long? = null
 )
 
 enum class AlarmScheduleState {
@@ -50,8 +51,10 @@ object BozerAlarmStore {
                     val code = row.optInt("requestCode", -1)
                     val trigger = row.optLong("triggerAtMillis", 0L)
                     val label = row.optString("label").take(100)
+                    val secretaryTaskId = row.optLong("secretaryTaskId", -1L)
+                        .takeIf { it > 0L }
                     if (code >= 0 && trigger > 0L && label.isNotBlank()) {
-                        add(StoredBozerAlarm(code, trigger, label))
+                        add(StoredBozerAlarm(code, trigger, label, secretaryTaskId))
                     }
                 }
             }
@@ -77,6 +80,7 @@ object BozerAlarmStore {
                     .put("requestCode", item.requestCode)
                     .put("triggerAtMillis", item.triggerAtMillis)
                     .put("label", item.label)
+                    .put("secretaryTaskId", item.secretaryTaskId ?: -1L)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -183,7 +187,8 @@ object BozerAlarmScheduler {
         val alarm = StoredBozerAlarm(
             requestCode = secretaryRequestCode(task.id),
             triggerAtMillis = triggerAtMillis,
-            label = "SECRETARY: ${task.title}".take(100)
+            label = "SECRETARY: ${task.title}".take(100),
+            secretaryTaskId = task.id
         )
         return try {
             scheduleSaved(context, alarm)
@@ -207,6 +212,9 @@ object BozerAlarmScheduler {
             )
         }
     }
+
+    fun secretaryTaskIdForAlarm(alarm: StoredBozerAlarm): Long? =
+        alarm.secretaryTaskId
 
     fun cancelSecretaryReminder(context: Context, taskId: Long) {
         if (taskId <= 0L) return
