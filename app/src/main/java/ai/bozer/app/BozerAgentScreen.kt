@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 
 private val AgentInk = Color(0xFF1C3035)
 private val AgentMuted = Color(0xFF71858A)
-private val AgentPearl = Color.Transparent
+private val AgentPearl = Color(0xEDFFFEFA)
 private val AgentLine = Color(0xFFD8E5E0)
 private val AgentWhite = Color(0xFFFFFFFF)
 
