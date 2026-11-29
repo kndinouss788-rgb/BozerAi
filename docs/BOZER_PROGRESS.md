@@ -1,15 +1,20 @@
 # BOZER AI — Journal d'avancement
 
-Dernière mise à jour : 22 novembre 2026
+Dernière mise à jour : 29 novembre 2026
 Branche de construction : `bozer-final-construction`
 
 ## Avancement global
 
-**47 % de l'implémentation du produit final.**
+**50 % de l'implémentation du produit final.**
 
 Ce pourcentage estime le code et les composants intégrés par rapport au dossier maître complet. Il ne signifie ni que toutes les fonctions sont compilées, ni qu'elles sont validées sur un téléphone, ni qu'un APK final existe. Aucun build ou test automatisé n'a été lancé pendant cette phase de construction.
 
 ## Travail intégré dans cette branche
+
+### SECRETARY — capture de tâches en langage naturel (29 novembre)
+- Étendu le classificateur de tâches pour accepter, en plus des formulations existantes, « rappelle-moi de … », « n'oublie pas de … », « ne pas oublier de … » et « je dois … ».
+- Ces formulations enregistrent une tâche dans la liste SECRETARY locale existante; elles ne créent pas un réveil ni une notification à heure donnée.
+- Modification du code effectuée directement sur `bozer-final-construction`. Aucun téléphone, émulateur ou build n'a été utilisé.
 
 ### Cerveau et conversation
 - Récupération de la vraie application Android Kotlin/Jetpack Compose conservée dans l'historique Git.
