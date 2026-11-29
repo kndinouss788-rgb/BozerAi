@@ -38,8 +38,7 @@ android {
         }
     }
 
-    // Keep the large GGUF model uncompressed inside the APK; Android copies it
-    // from the asset into private app storage before llama.cpp memory-maps it.
+    // Keep GGUF and neural TTS model files uncompressed for native inference.
     androidResources {
         noCompress += listOf("gguf", "onnx", "bin", "json")
     }
