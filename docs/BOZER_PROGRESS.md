@@ -114,7 +114,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 - Menu supérieur avec historique, Terminal, nouvelle conversation et réglages.
 - Terminal inférieur accessible avec « + » et double tapotement dans la zone de saisie.
 - Écran dédié de réglages : cerveau/réseau, voix, mémoire, confidentialité, permissions, bulle flottante, stockage, journal des actions et diagnostic.
-- Le Terminal ouvre maintenant directement les espaces dédiés SECRETARY, DOCUMENTS et BUSINESS ; les raccourcis AGENT et DEVELOPER restent des intentions à construire.
+- Le Terminal ouvre directement SECRETARY, DOCUMENTS, BUSINESS, AGENT et DEVELOPER. AGENT et DEVELOPER disposent chacun d'un espace dédié.
 
 ## État des phases du dossier maître
 
@@ -125,7 +125,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 | P2 — Voix fiable | Synthèse neurale masculine M2 hors ligne, reconnaissance on-device Android 12+, interruption et gate de licence intégrés | Validation audio réelle, qualité du français, latence, RAM et fluidité sur appareils cibles ; développer ultérieurement un timbre exclusif BOZER |
 | P3 — Actions sûres | En développement avancé — apps, composeur, SMS brouillon, alarmes exactes et journal | Gestion/annulation de réveils, cas limites, retours d'exécution et permissions refusées |
 | P4 — Recherche et mémoire | En développement — deux sources publiques, liens, dates disponibles, export mémoire | Sources institutionnelles/officielles, robustesse réseau, RAG sémantique, export fichier et suppression vérifiable |
-| P5 — Modules métier | SECRETARY (tâches/rappels), DOCUMENTS (import PDF/Word, extraction PDF textuelle, export), BUSINESS (recettes/dépenses, bilans, reçus PDF et export CSV) sont intégrés au code | Validation finale ; OCR des PDF scannés, mise en forme DOCX avancée ; construire AGENT, RESEARCH et DEVELOPER |
+| P5 — Modules métier | SECRETARY, DOCUMENTS, BUSINESS et le noyau AGENT/DEVELOPER sont intégrés au code | Validation finale ; OCR PDF scanné, mise en forme DOCX avancée et futurs outils RESEARCH |
 | P6 — Design final | En développement — surface claire, orb, terminal et réglages | Finition Liquid Glass, animations adaptatives, accessibilité et navigation de l'historique |
 | P7 — Pré-lancement | Préparatifs de packaging documentés | Audit sécurité/coûts, signature release, politique de confidentialité, sauvegarde/support et publication |
 
@@ -138,7 +138,7 @@ Ce pourcentage estime le code et les composants intégrés par rapport au dossie
 5. **Recherche et mémoire** — sources fiables, robustesse réseau, citations/liens, recherche mémoire et suppression/export.
 6. **DOCUMENTS** — extraction PDF, amélioration DOCX, modèles et formats.
 7. **BUSINESS** — suivi local des recettes/dépenses, bilans et reçus PDF. Code intégré — validation finale différée.
-8. **AGENT et DEVELOPER** — missions multi-étapes, fichiers/code, confirmations et reprise.
+8. **AGENT et DEVELOPER** — missions persistantes multi-étapes, outils contrôlés, création/vérification de fichiers, plugins déclaratifs, confirmations et reprise. Code intégré ; validation finale différée.
 9. **Interface finale** — design perle/liquid glass, navigation, animations, accessibilité, diagnostics.
 10. **Pré-lancement** — intégration complète, audit confidentialité/coûts, packaging, signature, documentation et préparation de publication.
 
@@ -151,7 +151,7 @@ Nous avançons dans l'ordre. Une étape n'est déclarée terminée que lorsque s
 - La latence, la qualité en français, la RAM, la chauffe et la batterie ne sont pas mesurées.
 - La disponibilité réelle du flux Bing RSS n'est pas confirmée ; Wikipédia reste la source de repli.
 - Le mode distant et l'erreur historique `invalid_client_id` ne sont pas certifiés corrigés.
-- Les outils dédiés SECRETARY, DOCUMENTS et BUSINESS sont désormais intégrés au code ; AGENT, RESEARCH et DEVELOPER restent à construire.
+- Les outils dédiés SECRETARY, DOCUMENTS, BUSINESS, AGENT et DEVELOPER sont intégrés au code ; RESEARCH reste à construire. AGENT est volontairement limité aux outils déclarés et aux missions prises en charge.
 - Les comportements Android dépendent des permissions, du fabricant et des services installés ; leur statut reste « en développement » tant qu'ils ne sont pas vérifiés.
 
 ## Discipline de livraison
@@ -191,11 +191,21 @@ Aucun APK ni compilation ne sera lancé pendant cette phase de construction. Les
 - Commits de l'étape : module fc9a678, raccourci Terminal 18c33ec, navigation 76804c6, registre d041c1e, tests 520d36a, ajustement du formulaire dd67b99.
 - **État : périmètre BUSINESS de suivi d'activité intégré au code ; compilation, tests et validation sur téléphone restent différés à la validation finale.**
 
-### Étape 8 — DEVELOPER et fondation AGENT (29 novembre 2026)
-- Création d'un atelier DEVELOPER Android accessible depuis le Terminal : fichier texte/code vierge, import textuel via sélecteur Android, édition et export vers un emplacement choisi.
-- Import limité à 1 Mo et aux fichiers texte ; les fichiers binaires sont refusés. Pas d'exécution de code, de commande système ou d'installation automatique de plugin.
-- Architecture expliquée dans l'atelier : contrats de plugin (identité/version/entrées/permissions), adaptateurs approuvés et prochaine couche d'exécution contrôlée.
-- Registre de capacité DEVELOPER disponible pour l'atelier ; AGENT multi-étapes marqué en développement (exécution autonome non implémentée).
-- Commit atelier : 68cb892 ; routage Terminal : 4d3631d ; navigation : ea06d17 ; registre : 5f97855.
-- Aucun build/test/appareil exécuté. L'atelier de code est intégré au code, mais l'exécution d'agents et la création/activation de plugins exécutables restent à construire.
-- **Étape 8 partiellement intégrée : atelier DEVELOPER livré ; AGENT autonome et moteur de plugins exécutables restent à développer.**
+
+### Étape 8 — DEVELOPER et AGENT contrôlé (29 novembre 2026)
+
+**État : étape 8 intégrée au code dans le périmètre défini.** L'atelier DEVELOPER est relié à un moteur de missions multi-étapes persistant et à un premier moteur de plugins utilisables dans la conversation BOZER.
+
+- **Moteur de missions :** nouvelle base SQLite locale nommée bozer_agent.db, séparée de l'historique du chat. Chaque mission et chaque étape possèdent un état, un ordre, un résultat et une horodatation. États mission : prête, en cours, en attente de confirmation, en pause, terminée, échouée ou annulée.
+- **Exécution contrôlée :** registre d'outils natifs autorisés. Le moteur exécute les étapes de validation automatiquement, s'arrête avant une écriture sensible, puis ne reprend qu'après une confirmation explicite. La confirmation n'autorise qu'une seule étape.
+- **Reprise :** si le processus Android s'arrête pendant une étape, le prochain lancement réinitialise l'étape interrompue en attente et place la mission en pause. Les opérations de création sont idempotentes : un fichier déjà présent avec le même contenu peut être vérifié sans duplication ; un contenu différent n'est jamais écrasé.
+- **Espace de projet privé :** création de fichiers texte/code dans le dossier privé de l'application bozer-workspace, taille limitée à 1 Mo, chemins absolus et traversées de dossiers refusés. Après création, BOZER relit le fichier et compare son empreinte SHA-256. L'écran AGENT permet de parcourir les fichiers générés, d'en afficher un aperçu et de les exporter par le sélecteur Android.
+- **Plugins déclaratifs :** manifeste versionné (schéma 1), identifiant, nom, version, description, déclencheurs et réponse. Le seul adaptateur exécutable activé dans cette première version est template_reply : il répond à une phrase exacte et est branché au chat principal. Les plugins sont stockés dans le répertoire privé de l'application.
+- **Permissions et sécurité :** l'installation d'un fichier ou d'un plugin nécessite l'accord de l'utilisateur. Aucun script arbitraire, commande shell, exécution de code importé, appel réseau de plugin ou permission Android n'est accordé aux plugins.
+- **Interface :** nouveau raccourci « Automatiser » dans le Terminal, écran AGENT avec création de missions fichier/plugin, journal des étapes, approbation, reprise/réessai, aperçu des fichiers et test des plugins installés. DEVELOPER conserve l'édition/import/export manuels.
+- **Intégration conversationnelle :** BOZER teste les déclencheurs exacts des plugins installés avant de passer au dialogue général ; une réponse de plugin passe ensuite par le flux habituel d'affichage et de voix.
+- **Tests instrumentés ajoutés :** barrière de confirmation avant écriture, création et vérification SHA-256, installation d'un plugin et correspondance exacte du déclencheur, récupération après interruption. Ils sont présents dans BozerAgentInstrumentedTest.kt mais **n'ont pas été exécutés**.
+- Commits principaux : moteur 95f1150, écran AGENT 233297f, routage Terminal 2bdac79, registre c3e911b, branchement chat/plugins 6d41a58, atelier DEVELOPER 6d4af24, durcissement 8e036c3, tests b7fc723.
+- **Limites restantes et assumées :** l'agent ne transforme pas encore toute demande libre en programme d'action arbitraire. Il prend en charge les missions fichier et installation de plugin déclaratif ci-dessus. Il ne lance pas de scripts, ne construit pas encore automatiquement des APK et ne travaille pas en arrière-plan invisible toute la nuit. Les missions restent locales et reprenables depuis l'application.
+- **Validation :** code et navigation intégrés à la branche ; aucun build, test automatisé ni essai sur téléphone n'a été lancé. La compilation et la validation réelle restent à la phase finale du projet.
+
