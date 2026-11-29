@@ -359,6 +359,21 @@ class ChatRepositoryInstrumentedTest {
     }
 
     @Test
+    fun reminderPlanIncludesPermissionAndAlarmVerification() {
+        val orchestrator = BozerOrchestrator(repository)
+        val intent = BozerIntent.SecretaryAddTask(
+            title = "Préparer le dossier",
+            dueAtMillis = System.currentTimeMillis() + 60_000L
+        )
+
+        val plan = orchestrator.taskPlanner.plan(intent)
+
+        assertEquals(4, plan.steps.size)
+        assertTrue(plan.steps[2].label.contains("permissions Android"))
+        assertTrue(plan.steps[3].successEvidence.contains("SQLite"))
+    }
+
+    @Test
     fun phoneActionsExposeAConfirmationStepInTheirPlan() {
         val orchestrator = BozerOrchestrator(repository)
         val plan = orchestrator.plan("Envoie un SMS à +22670000000 : Je suis en route.")
