@@ -665,7 +665,8 @@ class BozerStoreInstrumentedTest {
         first.rememberFact("project","BOZER")
         first.close()
         val reopened = BozerStore(context,name)
-        assertEquals("Bonjour",reopened.recentMessages(80).last().content)
+        val restoredMessages = reopened.recentMessages(80)
+        assertEquals("Bonjour",restoredMessages[restoredMessages.size - 1].content)
         assertEquals("BOZER",reopened.getFact("project"))
         reopened.rememberFact("project","BOZER AI")
         assertEquals("BOZER AI",reopened.getFact("project"))
@@ -751,6 +752,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.arm.aichat.AiChat
 import kotlinx.coroutines.runBlocking
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
@@ -762,7 +764,7 @@ import java.io.FileOutputStream
 
 @RunWith(AndroidJUnit4::class)
 class BozerRealModelE2ETest {
-    @Test fun realModelAnswersFrenchTurnsAndRestoresContext() { runBlocking {
+    @Test fun realModelAnswersFrenchTurnsAndRestoresContext() { runBlocking(EmptyCoroutineContext) {
         withTimeout(30L * 60L * 1000L) {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val dbName = "bozer-model-test-" + System.nanoTime() + ".db"
