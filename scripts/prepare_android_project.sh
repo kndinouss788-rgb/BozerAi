@@ -950,6 +950,20 @@ if "android.intent.category.LAUNCHER" not in text or "android.intent.action.SET_
     </queries>""", 1)
     else:
         text = text.replace("<application", launcher_visibility + "    <application", 1)
+# Expose the generated BOZER chat as the real launcher activity. The upstream
+# llama.android sample is a library/demo shell and does not declare this app entry.
+if 'com.example.llama.MainActivity' not in text:
+    activity = """        <activity
+            android:name="com.example.llama.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+"""
+    text = text.replace("</application>", activity + "    </application>", 1)
 text = text.replace('android:allowBackup="true"','android:allowBackup="false"')
 manifest.write_text(text)
 
@@ -986,6 +1000,12 @@ if 'abiFilters += listOf("arm64-v8a", "x86_64")' not in text:
 if 'androidTestImplementation("androidx.test:runner:' not in text:
     text = text.replace('    androidTestImplementation(libs.androidx.espresso.core)\n',
         '    androidTestImplementation(libs.androidx.espresso.core)\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    androidTestImplementation("androidx.test:core:1.6.1")\n',1)
+if 'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:' not in text:
+    text = text.replace('    androidTestImplementation("androidx.test:core:1.6.1")\n',
+        '    androidTestImplementation("androidx.test:core:1.6.1")\n    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")\n    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")\n',1)
+# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
+if 'getByName("debug")' not in text:
+    text = text.replace('    buildTypes {\n','    buildTypes {\n        getByName("debug") { isMinifyEnabled = false }\n',1)
 if 'androidResources {' not in text:
     text = text.replace('android {\n','android {\n    androidResources { noCompress += "gguf" }\n',1)
 gradle.write_text(text)
