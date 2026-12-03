@@ -2,6 +2,9 @@ name: ORBIT Mobile Lab APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - project/orbit-mobile-lab
 
 permissions:
   contents: read
