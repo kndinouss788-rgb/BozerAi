@@ -410,7 +410,7 @@ private fun SensorsPage() {
                     Text(sensor.name, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(sensor.vendor, color = Muted, fontSize = 9.sp)
                 }
-                Text(if (sensor.wakeup) "WAKE" else "OK", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text(if (sensor.isWakeUpSensor) "WAKE" else "OK", color = Blue, fontSize = 8.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
