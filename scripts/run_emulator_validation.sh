@@ -13,15 +13,13 @@ adb logcat -c
 TEST_RESULT=$?
 
 adb shell am force-stop com.bozer.ai >/dev/null 2>&1 || true
-# Resolve the installed launcher from PackageManager instead of assuming that
-# the applicationId and Kotlin namespace are identical.
-adb shell cmd package resolve-activity --brief com.bozer.ai > "$RESULTS/resolved-activity.txt" 2>&1 || true
-adb shell monkey -p com.bozer.ai 1 > "$RESULTS/launch.txt" 2>&1 || true
-sleep 15
+# Launch the concrete activity declared by the generated BOZER manifest.
+adb shell am start -W -n com.bozer.ai/com.example.llama.MainActivity > "$RESULTS/launch.txt" 2>&1 || true
+sleep 12
 adb shell dumpsys activity activities > "$RESULTS/activities.txt" 2>&1 || true
-PID="$(adb shell pidof com.bozer.ai | tr -d '\\r')"
-if [ -z "$PID" ] && [ "$TEST_RESULT" -eq 0 ]; then
-  echo "BOZER main activity did not remain running." >> "$RESULTS/instrumented-tests.log"
+PID="$(adb shell pidof com.bozer.ai | tr -d '\r' | xargs)"
+if [ -z "$PID" ]; then
+  echo "BOZER launcher activity did not remain running." >> "$RESULTS/instrumented-tests.log"
   TEST_RESULT=1
 fi
 
