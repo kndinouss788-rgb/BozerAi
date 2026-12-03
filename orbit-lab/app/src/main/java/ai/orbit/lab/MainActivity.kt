@@ -358,7 +358,7 @@ private fun TestTile(number: String, title: String, description: String, actionL
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(description, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            Text(description, color = Muted, fontSize = 10.sp)
             Text(actionLabel, color = Blue, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable(onClick = onClick).padding(top = 5.dp))
         }
     }
