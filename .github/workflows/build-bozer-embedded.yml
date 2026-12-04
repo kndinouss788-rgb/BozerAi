@@ -52,7 +52,17 @@ jobs:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace clean testDebugUnitTest assembleDebug
+          cat > "$RUNNER_TEMP/bozer-maven-mirror.init.gradle" <<'GRADLE'
+          allprojects {
+              repositories {
+                  maven {
+                      name = "GoogleCloudMavenCentralMirror"
+                      url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
+              }
+          }
+          GRADLE
+          ./gradlew --no-daemon --stacktrace --init-script "$RUNNER_TEMP/bozer-maven-mirror.init.gradle" clean testDebugUnitTest assembleDebug
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           unzip -l "$APK" | grep -E 'assets/bozer-model.gguf'
