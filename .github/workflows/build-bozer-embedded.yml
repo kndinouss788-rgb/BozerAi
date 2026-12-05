@@ -53,8 +53,8 @@ jobs:
         run: |
           chmod +x ./gradlew
           cat > "$RUNNER_TEMP/bozer-maven-mirror.init.gradle" <<'GRADLE'
-          allprojects {
-              repositories {
+          settingsEvaluated { settings ->
+              settings.dependencyResolutionManagement.repositories {
                   maven {
                       name = "GoogleCloudMavenCentralMirror"
                       url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
