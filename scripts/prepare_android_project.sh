@@ -950,20 +950,9 @@ if "android.intent.category.LAUNCHER" not in text or "android.intent.action.SET_
     </queries>""", 1)
     else:
         text = text.replace("<application", launcher_visibility + "    <application", 1)
-# Expose the generated BOZER chat as the real launcher activity. The upstream
-# llama.android sample is a library/demo shell and does not declare this app entry.
-if 'com.example.llama.MainActivity' not in text:
-    activity = """        <activity
-            android:name="com.example.llama.MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-"""
-    text = text.replace("</application>", activity + "    </application>", 1)
+# The pinned upstream manifest already declares .MainActivity as the launcher.
+# The generated BOZER MainActivity.kt replaces that class in the same namespace;
+# do not append a second launcher activity or the manifest merger will fail.
 text = text.replace('android:allowBackup="true"','android:allowBackup="false"')
 manifest.write_text(text)
 
