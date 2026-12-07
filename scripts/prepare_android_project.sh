@@ -990,9 +990,7 @@ if 'androidTestImplementation("androidx.test:runner:' not in text:
     text = text.replace('    androidTestImplementation(libs.androidx.espresso.core)\n',
         '    androidTestImplementation(libs.androidx.espresso.core)\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    androidTestImplementation("androidx.test:core:1.6.1")\n',1)
 if 'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:' not in text:
-    text = text.replace('    androidTestImplementation("androidx.test:core:1.6.1")\n',
-        '    androidTestImplementation("androidx.test:core:1.6.1")\n    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")\n    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")\n',1)
-# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
+    # Coroutines are already supplied by the app/library runtime dependencies.\n    # Do not add a second version here: the upstream version catalog strictly pins 1.9.0.\n# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
 if 'getByName("debug")' not in text:
     text = text.replace('    buildTypes {\n','    buildTypes {\n        getByName("debug") { isMinifyEnabled = false }\n',1)
 if 'androidResources {' not in text:
