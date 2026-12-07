@@ -8,13 +8,38 @@ cd "$APP_DIR" || exit 2
 
 # Keep the whole validation in one shell: the emulator runner executes each
 # workflow script line separately, so cwd and shell variables must not leak.
+APK="$APP_DIR/app/build/outputs/apk/debug/app-debug.apk"
+if [ ! -s "$APK" ]; then
+  echo "Installable debug APK is missing: $APK" | tee "$RESULTS/install.txt"
+  exit 2
+fi
+
+# The earlier build step only creates the APK; it does not install it.
+# Install explicitly before running instrumentation or launching the activity.
+adb install -r "$APK" > "$RESULTS/install.txt" 2>&1
+INSTALL_RESULT=$?
+if [ "$INSTALL_RESULT" -ne 0 ]; then
+  cat "$RESULTS/install.txt"
+  exit "$INSTALL_RESULT"
+fi
+
 adb logcat -c
-./gradlew --no-daemon --stacktrace connectedDebugAndroidTest > "$RESULTS/instrumented-tests.log" 2>&1
+INIT_SCRIPT="${RUNNER_TEMP:-}/bozer-maven-mirror.init.gradle"
+if [ -s "$INIT_SCRIPT" ]; then
+  ./gradlew --no-daemon --stacktrace --init-script "$INIT_SCRIPT" connectedDebugAndroidTest > "$RESULTS/instrumented-tests.log" 2>&1
+else
+  ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest > "$RESULTS/instrumented-tests.log" 2>&1
+fi
 TEST_RESULT=$?
 
 adb shell am force-stop com.bozer.ai >/dev/null 2>&1 || true
 # Launch the concrete activity declared by the generated BOZER manifest.
-adb shell am start -W -n com.bozer.ai/com.example.llama.MainActivity > "$RESULTS/launch.txt" 2>&1 || true
+adb shell am start -W -n com.bozer.ai/com.example.llama.MainActivity > "$RESULTS/launch.txt" 2>&1
+LAUNCH_RESULT=$?
+if [ "$LAUNCH_RESULT" -ne 0 ]; then
+  echo "BOZER activity could not be launched after APK installation." >> "$RESULTS/launch.txt"
+  TEST_RESULT=1
+fi
 sleep 12
 adb shell dumpsys activity activities > "$RESULTS/activities.txt" 2>&1 || true
 PID="$(adb shell pidof com.bozer.ai | tr -d '\r' | xargs)"
