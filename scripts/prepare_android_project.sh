@@ -958,13 +958,20 @@ manifest.write_text(text)
 
 lib_gradle = app / "lib/build.gradle.kts"
 text = lib_gradle.read_text()
-if 'androidTestImplementation("androidx.test:runner:' not in text:
-    text = text.replace(
-        '    androidTestImplementation(libs.androidx.junit)\n',
-        '    androidTestImplementation(libs.androidx.junit)\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    androidTestImplementation("androidx.test:core:1.6.1")\n',
-        1
+# Keep coroutines aligned with the runtime's strict 1.9.0 constraint in
+# instrumented configurations as well; otherwise AndroidX test transitives
+# can request incompatible 1.7.x/1.10.x versions during metadata resolution.
+resolution = """
+configurations.configureEach {
+    resolutionStrategy.force(
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
     )
-    lib_gradle.write_text(text)
+}
+"""
+if "resolutionStrategy.force(" not in text:
+    text = text.replace("android {\n", resolution + "\nandroid {\n", 1)
+lib_gradle.write_text(text)
 
 # Correct the upstream sample's stale test-package expectation after changing
 # its namespace to com.arm.aichat. Keep the assertion; align it with the
@@ -986,9 +993,16 @@ text = text.replace('applicationId = "com.example.llama.aichat"','applicationId 
 text = text.replace('versionName = "1.0"','versionName = "0.2.0"',1)
 if 'abiFilters += listOf("arm64-v8a", "x86_64")' not in text:
     text = text.replace('    defaultConfig {\n','    defaultConfig {\n        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }\n',1)
-if 'androidTestImplementation("androidx.test:runner:' not in text:
-    text = text.replace('    androidTestImplementation(libs.androidx.espresso.core)\n',
-        '    androidTestImplementation(libs.androidx.espresso.core)\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    androidTestImplementation("androidx.test:core:1.6.1")\n',1)
+if 'resolutionStrategy.force(' not in text:
+    resolution = '''
+configurations.configureEach {
+    resolutionStrategy.force(
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+    )
+}
+'''
+    text = text.replace('android {\n', resolution + '\nandroid {\n', 1)
 if 'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:' not in text:
     # Coroutines are already supplied by the app/library runtime dependencies.\n    # Do not add a second version here: the upstream version catalog strictly pins 1.9.0.\n# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
 if 'getByName("debug")' not in text:
