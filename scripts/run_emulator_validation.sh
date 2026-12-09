@@ -32,12 +32,22 @@ else
 fi
 TEST_RESULT=$?
 
+# connectedDebugAndroidTest may uninstall the target package after a failed
+# instrumentation setup. Reinstall the exact APK before the post-test launch.
+adb install -r "$APK" > "$RESULTS/reinstall.txt" 2>&1
+REINSTALL_RESULT=$?
+if [ "$REINSTALL_RESULT" -ne 0 ]; then
+  cat "$RESULTS/reinstall.txt"
+  TEST_RESULT=1
+fi
+
 adb shell am force-stop com.bozer.ai >/dev/null 2>&1 || true
-# Launch the concrete activity declared by the generated BOZER manifest.
-adb shell am start -W -n com.bozer.ai/com.example.llama.MainActivity > "$RESULTS/launch.txt" 2>&1
+# Resolve the exported launcher from the installed manifest instead of
+# assuming that namespace and applicationId form a particular component name.
+adb shell monkey -p com.bozer.ai -c android.intent.category.LAUNCHER 1 > "$RESULTS/launch.txt" 2>&1
 LAUNCH_RESULT=$?
 if [ "$LAUNCH_RESULT" -ne 0 ]; then
-  echo "BOZER activity could not be launched after APK installation." >> "$RESULTS/launch.txt"
+  echo "BOZER launcher activity could not be started from the installed package." >> "$RESULTS/launch.txt"
   TEST_RESULT=1
 fi
 sleep 12
