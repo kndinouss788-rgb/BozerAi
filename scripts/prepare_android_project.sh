@@ -1003,8 +1003,8 @@ configurations.configureEach {
 }
 '''
     text = text.replace('android {\n', resolution + '\nandroid {\n', 1)
-if 'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:' not in text:
-    # Coroutines are already supplied by the app/library runtime dependencies.\n    # Do not add a second version here: the upstream version catalog strictly pins 1.9.0.\n# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
+# Coroutines are supplied by the app/library runtime dependencies and pinned above.
+# Keep debug classes intact for instrumentation; release shrinking remains unchanged.
 if 'getByName("debug")' not in text:
     text = text.replace('    buildTypes {\n','    buildTypes {\n        getByName("debug") { isMinifyEnabled = false }\n',1)
 if 'androidResources {' not in text:
