@@ -32,6 +32,20 @@ else
 fi
 TEST_RESULT=$?
 
+# Preserve the actual instrumentation failure in the Actions console as well as
+# in the artifact. A failed test must be diagnosable without guessing from the
+# emulator runner's boot log.
+if [ "$TEST_RESULT" -ne 0 ]; then
+  echo "=== BOZER instrumentation Gradle log (last 240 lines) ==="
+  tail -n 240 "$RESULTS/instrumented-tests.log" || true
+  echo "=== BOZER instrumentation XML summaries ==="
+  find "$APP_DIR/app/build/outputs/androidTest-results" "$APP_DIR/lib/build/outputs/androidTest-results" \
+    -type f -name '*.xml' -print -exec grep -E '<failure|<error|<testsuite|<testcase' {} \\; 2>/dev/null || true
+  echo "=== BOZER instrumentation report files ==="
+  find "$APP_DIR/app/build/reports" "$APP_DIR/lib/build/reports" \
+    -type f \\( -name '*.html' -o -name '*.xml' \\) -print 2>/dev/null || true
+fi
+
 # connectedDebugAndroidTest may uninstall the target package after a failed
 # instrumentation setup. Reinstall the exact APK before the post-test launch.
 adb install -r "$APK" > "$RESULTS/reinstall.txt" 2>&1
