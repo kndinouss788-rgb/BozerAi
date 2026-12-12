@@ -40,10 +40,10 @@ if [ "$TEST_RESULT" -ne 0 ]; then
   tail -n 240 "$RESULTS/instrumented-tests.log" || true
   echo "=== BOZER instrumentation XML summaries ==="
   find "$APP_DIR/app/build/outputs/androidTest-results" "$APP_DIR/lib/build/outputs/androidTest-results" \
-    -type f -name '*.xml' -print -exec grep -E '<failure|<error|<testsuite|<testcase' {} \\; 2>/dev/null || true
+    -type f -name '*.xml' -print -exec grep -E '<failure|<error|<testsuite|<testcase' {} + 2>/dev/null || true
   echo "=== BOZER instrumentation report files ==="
-  find "$APP_DIR/app/build/reports" "$APP_DIR/lib/build/reports" \
-    -type f \\( -name '*.html' -o -name '*.xml' \\) -print 2>/dev/null || true
+  find "$APP_DIR/app/build/reports" "$APP_DIR/lib/build/reports" -type f -name '*.html' -print 2>/dev/null || true
+  find "$APP_DIR/app/build/reports" "$APP_DIR/lib/build/reports" -type f -name '*.xml' -print 2>/dev/null || true
 fi
 
 # connectedDebugAndroidTest may uninstall the target package after a failed
