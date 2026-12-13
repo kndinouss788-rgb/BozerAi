@@ -973,6 +973,18 @@ if "resolutionStrategy.force(" not in text:
     text = text.replace("android {\n", resolution + "\nandroid {\n", 1)
 lib_gradle.write_text(text)
 
+# The upstream library module runs its own connectedDebugAndroidTest task.
+# Its test APK must package the AndroidX instrumentation runner itself; app-module
+# test dependencies are not inherited by this library test APK.
+if "androidTestImplementation" not in text:
+    if "dependencies {" not in text:
+        raise SystemExit("Library Gradle dependencies block not found")
+    text = text.replace("dependencies {", """dependencies {
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")""", 1)
+lib_gradle.write_text(text)
+
 # Correct the upstream sample's stale test-package expectation after changing
 # its namespace to com.arm.aichat. Keep the assertion; align it with the
 # actual generated instrumentation application ID.
