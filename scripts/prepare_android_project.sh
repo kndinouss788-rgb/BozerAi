@@ -976,12 +976,19 @@ lib_gradle.write_text(text)
 # The upstream library module runs its own connectedDebugAndroidTest task.
 # Its test APK must package the AndroidX instrumentation runner itself; app-module
 # test dependencies are not inherited by this library test APK.
-if "androidTestImplementation" not in text:
+# Check the exact runner artifact, not merely whether the module has any
+# androidTestImplementation dependency. The upstream module already declares
+# other test dependencies, so the previous broad guard skipped the runner.
+if 'androidx.test:runner' not in text:
     if "dependencies {" not in text:
         raise SystemExit("Library Gradle dependencies block not found")
     text = text.replace("dependencies {", """dependencies {
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")""", 1)
+if 'androidx.test:rules' not in text:
+    text = text.replace("dependencies {", """dependencies {
+    androidTestImplementation("androidx.test:rules:1.6.1")""", 1)
+if 'androidx.test.ext:junit' not in text:
+    text = text.replace("dependencies {", """dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")""", 1)
 lib_gradle.write_text(text)
 
