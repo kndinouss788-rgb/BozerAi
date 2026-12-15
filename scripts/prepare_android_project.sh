@@ -667,9 +667,9 @@ class BozerStoreInstrumentedTest {
         val reopened = BozerStore(context,name)
         val restoredMessages = reopened.recentMessages(80)
         assertEquals("Bonjour",restoredMessages[restoredMessages.size - 1].content)
-        assertEquals("BOZER",reopened.getFact("project"))
+        assertEquals("BOZER",reopened.allFacts().firstOrNull { it.key == "project" }?.value)
         reopened.rememberFact("project","BOZER AI")
-        assertEquals("BOZER AI",reopened.getFact("project"))
+        assertEquals("BOZER AI",reopened.allFacts().firstOrNull { it.key == "project" }?.value)
         assertTrue(reopened.deleteFact("project"))
         assertFalse(reopened.deleteFact("project"))
         reopened.clearHistory()
@@ -1028,6 +1028,16 @@ if 'getByName("debug")' not in text:
     text = text.replace('    buildTypes {\n','    buildTypes {\n        getByName("debug") { isMinifyEnabled = false }\n',1)
 if 'androidResources {' not in text:
     text = text.replace('android {\n','android {\n    androidResources { noCompress += "gguf" }\n',1)
+# The app invokes withTimeout in the real-model instrumentation path and uses
+# lifecycleScope/Flow at runtime. Pin and package the exact coroutines runtime
+# instead of relying on whichever transitive version happens to win resolution.
+if 'implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")' not in text:
+    dep_block = 'dependencies {'
+    if dep_block not in text:
+        raise SystemExit("App Gradle dependencies block not found")
+    text = text.replace(dep_block, dep_block + '''
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")''', 1)
 gradle.write_text(text)
 
 (app / "app/src/main/res/values/strings.xml").write_text(
