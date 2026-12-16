@@ -105,8 +105,10 @@ class BozerStore(context: Context, databaseName: String = "bozer_local.db") :
         if (q.isEmpty()) return 0
         return allFacts().filter { it.key.lowercase().contains(q) || it.value.lowercase().contains(q) }.count { deleteFact(it.key) }
     }
-    fun clearHistory() { writableDatabase.delete("messages",null,null) }
-    fun clearMemories() { writableDatabase.delete("facts",null,null) }
+    @androidx.annotation.Keep
+    fun clearHistory(): Int = writableDatabase.delete("messages",null,null)
+    @androidx.annotation.Keep
+    fun clearMemories(): Int = writableDatabase.delete("facts",null,null)
 }
 KOTLIN
 
@@ -1037,7 +1039,9 @@ if 'implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")' no
         raise SystemExit("App Gradle dependencies block not found")
     text = text.replace(dep_block, dep_block + '''
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")''', 1)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")''', 1)
 gradle.write_text(text)
 
 (app / "app/src/main/res/values/strings.xml").write_text(
