@@ -1048,18 +1048,8 @@ if 'implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")' no
 for dependency in \
     'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")' \
     'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")'; do
-    if ! grep -Fq "$dependency" "$gradle"; then
-        python3 - "$gradle" "$dependency" <<'PYDEP'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
-needle = "dependencies {"
-if needle not in s:
-    raise SystemExit("App Gradle dependencies block not found")
-s = s.replace(needle, needle + "\\n    " + sys.argv[2], 1)
-p.write_text(s)
-PYDEP
+    if [[ "$text" != *"$dependency"* ]]; then
+        text="${text/\dependencies {/dependencies {\n    $dependency}"
     fi
 done
 
