@@ -1045,13 +1045,14 @@ if 'implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")' no
 # The real-model E2E test itself calls kotlinx.coroutines.withTimeout/runBlocking.
 # Runtime dependencies in app/build.gradle.kts are NOT packaged into the separate
 # androidTest APK, so declare the same pinned runtime on the instrumentation classpath.
-for dependency in \
-    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")' \
-    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")'; do
-    if [[ "$text" != *"$dependency"* ]]; then
-        text="${text/\dependencies {/dependencies {\n    $dependency}"
-    fi
-done
+for dependency in (
+    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")',
+    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")',
+):
+    if dependency not in text:
+        if "dependencies {" not in text:
+            raise SystemExit("App Gradle dependencies block not found")
+        text = text.replace("dependencies {", "dependencies {\\n    " + dependency, 1)
 
 gradle.write_text(text)
 
