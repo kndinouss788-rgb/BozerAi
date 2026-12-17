@@ -1042,6 +1042,27 @@ if 'implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")' no
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")''', 1)
+# The real-model E2E test itself calls kotlinx.coroutines.withTimeout/runBlocking.
+# Runtime dependencies in app/build.gradle.kts are NOT packaged into the separate
+# androidTest APK, so declare the same pinned runtime on the instrumentation classpath.
+for dependency in \
+    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")' \
+    'androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")'; do
+    if ! grep -Fq "$dependency" "$gradle"; then
+        python3 - "$gradle" "$dependency" <<'PYDEP'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+needle = "dependencies {"
+if needle not in s:
+    raise SystemExit("App Gradle dependencies block not found")
+s = s.replace(needle, needle + "\\n    " + sys.argv[2], 1)
+p.write_text(s)
+PYDEP
+    fi
+done
+
 gradle.write_text(text)
 
 (app / "app/src/main/res/values/strings.xml").write_text(
