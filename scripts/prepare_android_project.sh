@@ -1052,7 +1052,7 @@ for dependency in (
     if dependency not in text:
         if "dependencies {" not in text:
             raise SystemExit("App Gradle dependencies block not found")
-        text = text.replace("dependencies {", "dependencies {\\n    " + dependency, 1)
+        text = text.replace("dependencies {", "dependencies {\n    " + dependency, 1)
 
 gradle.write_text(text)
 
